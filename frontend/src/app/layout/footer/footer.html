@@ -1,0 +1,50 @@
+
+<footer class="app-footer">
+
+  <div class="footer-main">
+
+    <!-- Brand -->
+    <div class="footer-brand">
+      <div class="brand-icon">
+        <span class="material-symbols-outlined">restaurant</span>
+      </div>
+
+      <div class="brand-info">
+        <h3>{{ restaurantName }}</h3>
+        <p>Smart Restaurant Management</p>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="footer-links">
+      <a routerLink="/employee/dashboard">Dashboard</a>
+      <a routerLink="/employee/orders">Orders</a>
+      <a routerLink="/employee/items">Menu Items</a>
+      <a routerLink="/employee/tables">Tables</a>
+    </div>
+
+    <!-- Support -->
+    <div class="footer-support">
+      <span class="support-label">Need Help?</span>
+      <p>Contact your system administrator for assistance.</p>
+    </div>
+
+  </div>
+
+  <!-- Bottom -->
+  <div class="footer-bottom">
+
+    <p>
+      © {{ currentYear }} {{ restaurantName }}.
+      All rights reserved.
+    </p>
+
+    <div class="footer-meta">
+      <span class="status-dot"></span>
+      <span>System Operational</span>
+      <span class="version">{{ version }}</span>
+    </div>
+
+  </div>
+
+</footer>

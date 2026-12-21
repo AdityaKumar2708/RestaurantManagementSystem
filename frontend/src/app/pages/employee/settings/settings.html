@@ -1,0 +1,241 @@
+
+<div class="settings-page">
+
+  <!-- Header -->
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">PERSONAL PREFERENCES</span>
+      <h1>Settings</h1>
+      <p>Manage your account, notifications and application preferences.</p>
+    </div>
+
+    <button class="save-btn" (click)="saveSettings()">
+      Save Changes
+    </button>
+  </header>
+
+  <!-- Account -->
+  <section class="settings-card">
+
+    <div class="card-heading">
+      <div class="heading-icon">♙</div>
+
+      <div>
+        <h2>My Account</h2>
+        <p>Your employee account information.</p>
+      </div>
+    </div>
+
+    <div class="profile-banner">
+      <div class="profile-avatar">AD</div>
+
+      <div class="profile-details">
+        <h3>Admin User</h3>
+        <p>Restaurant Staff</p>
+        <span class="active-badge">● Active Account</span>
+      </div>
+    </div>
+
+    <div class="account-grid">
+
+      <div class="info-field">
+        <label>First Name</label>
+        <input type="text" value="Admin" readonly />
+      </div>
+
+      <div class="info-field">
+        <label>Last Name</label>
+        <input type="text" value="User" readonly />
+      </div>
+
+      <div class="info-field">
+        <label>Employee ID</label>
+        <input type="text" value="EMP-001" readonly />
+      </div>
+
+      <div class="info-field">
+        <label>Registered Email</label>
+        <input type="email" value="admin@restaurant.com" readonly />
+      </div>
+
+      <div class="info-field">
+        <label>Phone Number</label>
+        <input type="text" value="+91 98765 43210" readonly />
+      </div>
+
+      <div class="info-field">
+        <label>Department</label>
+        <input type="text" value="Restaurant Operations" readonly />
+      </div>
+
+    </div>
+
+    <p class="readonly-note">
+      Personal and employment details are managed by your administrator.
+    </p>
+
+  </section>
+
+  <!-- Notifications -->
+  <section class="settings-card">
+
+    <div class="card-heading">
+      <div class="heading-icon notification-icon">♧</div>
+
+      <div>
+        <h2>Notifications</h2>
+        <p>Choose which updates you want to receive.</p>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h4>Order Notifications</h4>
+        <p>Receive alerts for new orders and order status changes.</p>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" [(checked)]="orderNotifications"
+               (change)="orderNotifications = !orderNotifications" />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h4>Attendance Reminders</h4>
+        <p>Get reminders for shift start and attendance punch-in.</p>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" [(checked)]="attendanceReminders"
+               (change)="attendanceReminders = !attendanceReminders" />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h4>Email Notifications</h4>
+        <p>Receive important updates through your registered email.</p>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" [(checked)]="emailNotifications"
+               (change)="emailNotifications = !emailNotifications" />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h4>Restaurant Announcements</h4>
+        <p>Updates about holidays, schedules and company notices.</p>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" [(checked)]="announcements"
+               (change)="announcements = !announcements" />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+  </section>
+
+  <!-- Preferences -->
+  <section class="settings-card">
+
+    <div class="card-heading">
+      <div class="heading-icon preference-icon">⚙</div>
+
+      <div>
+        <h2>Application Preferences</h2>
+        <p>Customize your application experience.</p>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h4>Dark Mode</h4>
+        <p>Use a dark appearance for the application.</p>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" [(checked)]="darkMode"
+               (change)="darkMode = !darkMode" />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h4>Application Language</h4>
+        <p>Select your preferred language.</p>
+      </div>
+
+      <select [(value)]="selectedLanguage"
+              (change)="selectedLanguage = $any($event.target).value">
+        <option value="English">English</option>
+        <option value="Hindi">Hindi</option>
+      </select>
+    </div>
+
+  </section>
+
+  <!-- Security -->
+  <section class="settings-card">
+
+    <div class="card-heading">
+      <div class="heading-icon security-icon">♧</div>
+
+      <div>
+        <h2>Security & Privacy</h2>
+        <p>Manage your login credentials and account access.</p>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <h4>Change Password</h4>
+        <p>Update your account password periodically.</p>
+      </div>
+
+      <button class="secondary-btn" (click)="changePassword()">
+        Change Password →
+      </button>
+    </div>
+
+  </section>
+
+  <!-- Support -->
+  <section class="settings-card support-card">
+
+    <div class="card-heading">
+      <div class="heading-icon support-icon">?</div>
+
+      <div>
+        <h2>Help & Support</h2>
+        <p>Need help with your account or restaurant operations?</p>
+      </div>
+    </div>
+
+    <button class="secondary-btn" (click)="contactAdmin()">
+      Contact Administrator →
+    </button>
+
+  </section>
+
+  <!-- Footer Actions -->
+  <div class="bottom-actions">
+
+    <button class="reset-btn" (click)="resetSettings()">
+      Reset Preferences
+    </button>
+
+    <button class="logout-btn" (click)="logout()">
+      ↪ Logout
+    </button>
+
+  </div>
+
+</div>

@@ -1,0 +1,702 @@
+
+<div class="hr-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>HR Management</h1>
+      <p>Complete employee, attendance, leave and payroll management.</p>
+    </div>
+
+    <button class="export-btn" (click)="exportReport()">Export / Print</button>
+  </header>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon orange">♙</div>
+      <div>
+        <span>Total Employees</span>
+        <h2>{{ employees.length }}</h2>
+        <small>{{ activeEmployees }} Active Employees</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <div>
+        <span>Present Today</span>
+        <h2>{{ presentEmployees }}</h2>
+        <small>Currently marked present</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">◷</div>
+      <div>
+        <span>Absent Today</span>
+        <h2>{{ absentEmployees }}</h2>
+        <small>{{ onLeaveEmployees }} On Leave</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple">▤</div>
+      <div>
+        <span>Pending Leave Requests</span>
+        <h2>{{ pendingLeaves }}</h2>
+        <small>Requires HR approval</small>
+      </div>
+    </div>
+  </section>
+
+  <nav class="hr-tabs">
+    @for (tab of tabs; track tab) {
+    <button
+      [class.active]="activeTab === tab"
+      (click)="setTab(tab)">
+      {{ tab }}
+    </button>
+    }
+  </nav>
+
+  <!-- OVERVIEW -->
+  @if (activeTab === 'Overview') {
+
+  <section class="overview-grid">
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Workforce Overview</h2>
+          <p>Current employee status</p>
+        </div>
+        <button class="text-btn" (click)="setTab('Employees')">View All →</button>
+      </div>
+
+      <div class="overview-stat-list">
+        <div>
+          <span class="status-dot green-dot"></span>
+          <span>Active Employees</span>
+          <strong>{{ activeEmployees }}</strong>
+        </div>
+        <div>
+          <span class="status-dot gray-dot"></span>
+          <span>Inactive Employees</span>
+          <strong>{{ inactiveEmployees }}</strong>
+        </div>
+        <div>
+          <span class="status-dot orange-dot"></span>
+          <span>Present Today</span>
+          <strong>{{ presentEmployees }}</strong>
+        </div>
+        <div>
+          <span class="status-dot red-dot"></span>
+          <span>Absent Today</span>
+          <strong>{{ absentEmployees }}</strong>
+        </div>
+        <div>
+          <span class="status-dot purple-dot"></span>
+          <span>Employees On Leave</span>
+          <strong>{{ onLeaveEmployees }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Leave Requests</h2>
+          <p>Recent employee requests</p>
+        </div>
+        <button class="text-btn" (click)="setTab('Leave Management')">Manage →</button>
+      </div>
+
+      @for (leave of leaves.slice(0, 4); track leave.id) {
+      <div class="leave-overview-row">
+        <div class="mini-avatar">{{ leave.employee.charAt(0) }}</div>
+        <div class="leave-overview-info">
+          <strong>{{ leave.employee }}</strong>
+          <small>{{ leave.type }} · {{ leave.days }} day(s)</small>
+        </div>
+        <span class="status-badge" [ngClass]="leave.status.toLowerCase()">
+              {{ leave.status }}
+            </span>
+      </div>
+      }
+    </div>
+
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Employee Directory</h2>
+        <p>Quick employee overview</p>
+      </div>
+      <button class="primary-btn" (click)="addEmployee()">+ Add Employee</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>EMPLOYEE</th>
+          <th>DEPARTMENT</th>
+          <th>DESIGNATION</th>
+          <th>ATTENDANCE</th>
+          <th>STATUS</th>
+          <th>ACTION</th>
+        </tr>
+        </thead>
+        <tbody>
+        @for (employee of employees.slice(0, 5); track employee.id) {
+        <tr>
+          <td>
+            <div class="table-employee">
+              <div class="mini-avatar">{{ employee.initials }}</div>
+              <div>
+                <strong>{{ employee.name }}</strong>
+                <small>{{ employee.id }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ employee.department }}</td>
+          <td>{{ employee.designation }}</td>
+          <td>
+                  <span class="status-badge" [ngClass]="employee.attendance.toLowerCase().replace(' ', '-')">
+                    {{ employee.attendance }}
+                  </span>
+          </td>
+          <td>
+                  <span class="status-badge" [ngClass]="employee.status.toLowerCase()">
+                    {{ employee.status }}
+                  </span>
+          </td>
+          <td>
+            <button class="action-btn" (click)="editEmployee(employee)">Edit</button>
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  }
+
+  <!-- EMPLOYEES -->
+  @if (activeTab === 'Employees') {
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Employee Directory</h2>
+        <p>Manage employee records and employment status.</p>
+      </div>
+      <button class="primary-btn" (click)="addEmployee()">+ Add Employee</button>
+    </div>
+
+    <div class="filters">
+      <input
+        [(ngModel)]="searchText"
+        placeholder="Search name, ID, email or designation..."
+      />
+
+      <select [(ngModel)]="selectedDepartment">
+        <option value="All">All Departments</option>
+        @for (department of departments; track department) {
+        <option [value]="department">{{ department }}</option>
+        }
+      </select>
+
+      <select [(ngModel)]="selectedStatus">
+        <option value="All">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>EMPLOYEE</th>
+          <th>CONTACT</th>
+          <th>DEPARTMENT</th>
+          <th>DESIGNATION</th>
+          <th>JOINING DATE</th>
+          <th>SALARY</th>
+          <th>STATUS</th>
+          <th>ACTIONS</th>
+        </tr>
+        </thead>
+        <tbody>
+        @for (employee of filteredEmployees; track employee.id) {
+        <tr>
+          <td>
+            <div class="table-employee">
+              <div class="mini-avatar">{{ employee.initials }}</div>
+              <div>
+                <strong>{{ employee.name }}</strong>
+                <small>{{ employee.id }}</small>
+              </div>
+            </div>
+          </td>
+          <td>
+            <strong>{{ employee.email }}</strong>
+            <small>{{ employee.phone }}</small>
+          </td>
+          <td>{{ employee.department }}</td>
+          <td>{{ employee.designation }}</td>
+          <td>{{ employee.joiningDate }}</td>
+          <td>₹{{ employee.salary }}</td>
+          <td>
+                  <span class="status-badge" [ngClass]="employee.status.toLowerCase()">
+                    {{ employee.status }}
+                  </span>
+          </td>
+          <td>
+            <div class="action-group">
+              <button class="action-btn" (click)="editEmployee(employee)">Edit</button>
+              <button class="action-btn secondary" (click)="toggleEmployeeStatus(employee)">
+                {{ employee.status === 'Active' ? 'Deactivate' : 'Activate' }}
+              </button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="8" class="empty-cell">No employees found.</td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  }
+
+  <!-- ATTENDANCE -->
+  @if (activeTab === 'Attendance') {
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Attendance Management</h2>
+        <p>Admin can review and manually correct employee attendance.</p>
+      </div>
+      <span class="date-label">21 December 2026</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>EMPLOYEE</th>
+          <th>DEPARTMENT</th>
+          <th>SHIFT</th>
+          <th>ATTENDANCE</th>
+          <th>ADMIN UPDATE</th>
+        </tr>
+        </thead>
+        <tbody>
+        @for (employee of employees; track employee.id) {
+        <tr>
+          <td>
+            <div class="table-employee">
+              <div class="mini-avatar">{{ employee.initials }}</div>
+              <div>
+                <strong>{{ employee.name }}</strong>
+                <small>{{ employee.id }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ employee.department }}</td>
+          <td>{{ employee.shift }}</td>
+          <td>
+                  <span class="status-badge" [ngClass]="employee.attendance.toLowerCase().replace(' ', '-')">
+                    {{ employee.attendance }}
+                  </span>
+          </td>
+          <td>
+            <select
+              [ngModel]="employee.attendance"
+              (ngModelChange)="updateAttendance(employee, $event)">
+              <option value="Present">Present</option>
+              <option value="Absent">Absent</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Half Day">Half Day</option>
+            </select>
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  }
+
+  <!-- LEAVE MANAGEMENT -->
+  @if (activeTab === 'Leave Management') {
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Leave Management</h2>
+        <p>Review, approve or reject employee leave applications.</p>
+      </div>
+      <span class="employee-count">{{ pendingLeaves }} Pending</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>EMPLOYEE</th>
+          <th>LEAVE TYPE</th>
+          <th>FROM</th>
+          <th>TO</th>
+          <th>DAYS</th>
+          <th>REASON</th>
+          <th>STATUS</th>
+          <th>ACTION</th>
+        </tr>
+        </thead>
+        <tbody>
+        @for (leave of leaves; track leave.id) {
+        <tr>
+          <td>
+            <strong>{{ leave.employee }}</strong>
+            <small>{{ leave.employeeId }}</small>
+          </td>
+          <td>{{ leave.type }}</td>
+          <td>{{ leave.from }}</td>
+          <td>{{ leave.to }}</td>
+          <td>{{ leave.days }}</td>
+          <td>{{ leave.reason }}</td>
+          <td>
+                  <span class="status-badge" [ngClass]="leave.status.toLowerCase()">
+                    {{ leave.status }}
+                  </span>
+          </td>
+          <td>
+            <div class="action-group">
+              <button class="action-btn" (click)="viewLeave(leave)">View</button>
+              @if (leave.status === 'Pending') {
+              <button class="approve-btn" (click)="approveLeave(leave)">Approve</button>
+              <button class="reject-btn" (click)="rejectLeave(leave)">Reject</button>
+              }
+            </div>
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  }
+
+  <!-- SHIFTS -->
+  @if (activeTab === 'Shifts') {
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Shift Management</h2>
+        <p>Manage staff shifts and working hours.</p>
+      </div>
+    </div>
+
+    <div class="shift-grid">
+      @for (shift of shifts; track shift.name) {
+      <div class="shift-card">
+        <div class="shift-icon">◷</div>
+        <h3>{{ shift.name }}</h3>
+        <p>{{ shift.start }} — {{ shift.end }}</p>
+        <div class="shift-footer">
+          <span>Assigned Employees</span>
+          <strong>{{ shift.employees }}</strong>
+        </div>
+      </div>
+      }
+    </div>
+  </section>
+
+  }
+
+  <!-- PAYROLL -->
+  @if (activeTab === 'Payroll') {
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Payroll Management</h2>
+        <p>Salary, bonus, deductions and payment status.</p>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>EMPLOYEE</th>
+          <th>BASE SALARY</th>
+          <th>DEDUCTIONS</th>
+          <th>BONUS</th>
+          <th>NET PAY</th>
+          <th>STATUS</th>
+          <th>ACTION</th>
+        </tr>
+        </thead>
+        <tbody>
+        @for (pay of payroll; track pay.id; let i = $index) {
+        <tr>
+          <td>
+            <strong>{{ pay.name }}</strong>
+            <small>{{ pay.id }}</small>
+          </td>
+          <td>₹{{ pay.salary }}</td>
+          <td>₹{{ pay.deduction }}</td>
+          <td>₹{{ pay.bonus }}</td>
+          <td><strong>₹{{ pay.salary - pay.deduction + pay.bonus }}</strong></td>
+          <td>
+                  <span class="status-badge" [ngClass]="pay.status.toLowerCase()">
+                    {{ pay.status }}
+                  </span>
+          </td>
+          <td>
+            @if (pay.status === 'Pending') {
+            <button class="approve-btn" (click)="markPayrollPaid(i)">Mark Paid</button>
+            } @else {
+            <span class="paid-label">Payment Complete</span>
+            }
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  }
+
+  <!-- HOLIDAYS -->
+  @if (activeTab === 'Holidays') {
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Holiday Calendar</h2>
+        <p>Manage public holidays and company holidays.</p>
+      </div>
+      <button class="primary-btn" (click)="addHoliday()">+ Add Holiday</button>
+    </div>
+
+    <div class="holiday-grid">
+      @for (holiday of holidays; track holiday.name; let i = $index) {
+      <div class="holiday-card">
+        <div class="holiday-icon">▣</div>
+        <div>
+          <strong>{{ holiday.name }}</strong>
+          <p>{{ holiday.date }}</p>
+          <span>{{ holiday.type }}</span>
+        </div>
+        <button class="delete-btn" (click)="deleteHoliday(i)">×</button>
+      </div>
+      }
+    </div>
+  </section>
+
+  }
+
+  <!-- DOCUMENTS -->
+  @if (activeTab === 'Documents') {
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Employee Documents</h2>
+        <p>Document records for HR verification.</p>
+      </div>
+    </div>
+
+    <div class="document-grid">
+      @for (employee of employees; track employee.id) {
+      <div class="document-card">
+        <div class="mini-avatar">{{ employee.initials }}</div>
+        <div>
+          <strong>{{ employee.name }}</strong>
+          <small>{{ employee.id }}</small>
+          <p>Employment Profile</p>
+        </div>
+        <span class="document-status">Profile Record</span>
+      </div>
+      }
+    </div>
+  </section>
+
+  }
+
+  <!-- REPORTS -->
+  @if (activeTab === 'Reports') {
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>HR Reports</h2>
+        <p>Workforce statistics and current HR summary.</p>
+      </div>
+      <button class="primary-btn" (click)="exportReport()">Print Report</button>
+    </div>
+
+    <div class="report-grid">
+      <div class="report-card">
+        <span>Total Workforce</span>
+        <strong>{{ employees.length }}</strong>
+      </div>
+      <div class="report-card">
+        <span>Active Staff</span>
+        <strong>{{ activeEmployees }}</strong>
+      </div>
+      <div class="report-card">
+        <span>Attendance Present</span>
+        <strong>{{ presentEmployees }}</strong>
+      </div>
+      <div class="report-card">
+        <span>Pending Leaves</span>
+        <strong>{{ pendingLeaves }}</strong>
+      </div>
+    </div>
+  </section>
+
+  }
+
+  <!-- ADD / EDIT EMPLOYEE MODAL -->
+  @if (showEmployeeForm) {
+
+  <div class="modal-backdrop">
+    <div class="employee-modal">
+
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">HR EMPLOYEE RECORD</span>
+          <h2>{{ editingEmployee ? 'Edit Employee' : 'Add New Employee' }}</h2>
+        </div>
+        <button class="modal-close" (click)="cancelEmployeeForm()">×</button>
+      </div>
+
+      <form (ngSubmit)="saveEmployee()">
+
+        <div class="form-grid">
+
+          <label>
+            Full Name *
+            <input name="name" [(ngModel)]="employeeForm.name" required />
+          </label>
+
+          <label>
+            Email Address *
+            <input name="email" type="email" [(ngModel)]="employeeForm.email" required />
+          </label>
+
+          <label>
+            Phone Number
+            <input name="phone" [(ngModel)]="employeeForm.phone" />
+          </label>
+
+          <label>
+            Department
+            <select name="department" [(ngModel)]="employeeForm.department">
+              @for (department of departments; track department) {
+              <option [value]="department">{{ department }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Designation *
+            <input name="designation" [(ngModel)]="employeeForm.designation" required />
+          </label>
+
+          <label>
+            Joining Date
+            <input name="joiningDate" type="date" [(ngModel)]="employeeForm.joiningDate" />
+          </label>
+
+          <label>
+            Monthly Salary
+            <input name="salary" type="number" [(ngModel)]="employeeForm.salary" />
+          </label>
+
+          <label>
+            Shift
+            <select name="shift" [(ngModel)]="employeeForm.shift">
+              <option>Morning</option>
+              <option>Evening</option>
+              <option>Night</option>
+            </select>
+          </label>
+
+          <label>
+            Employment Status
+            <select name="status" [(ngModel)]="employeeForm.status">
+              <option>Active</option>
+              <option>Inactive</option>
+            </select>
+          </label>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="reset-btn" (click)="cancelEmployeeForm()">Cancel</button>
+          <button type="submit" class="primary-btn">Save Employee</button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  }
+
+  <!-- LEAVE DETAILS MODAL -->
+  @if (showLeaveDetails && selectedLeave) {
+
+  <div class="modal-backdrop">
+    <div class="employee-modal leave-modal">
+
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">LEAVE APPLICATION</span>
+          <h2>{{ selectedLeave.employee }}</h2>
+        </div>
+        <button class="modal-close" (click)="closeLeaveDetails()">×</button>
+      </div>
+
+      <div class="leave-detail-list">
+        <div><span>Employee ID</span><strong>{{ selectedLeave.employeeId }}</strong></div>
+        <div><span>Leave Type</span><strong>{{ selectedLeave.type }}</strong></div>
+        <div><span>From</span><strong>{{ selectedLeave.from }}</strong></div>
+        <div><span>To</span><strong>{{ selectedLeave.to }}</strong></div>
+        <div><span>Total Days</span><strong>{{ selectedLeave.days }}</strong></div>
+        <div><span>Status</span><strong>{{ selectedLeave.status }}</strong></div>
+        <div class="reason-row"><span>Reason</span><strong>{{ selectedLeave.reason }}</strong></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="reset-btn" (click)="closeLeaveDetails()">Close</button>
+
+        @if (selectedLeave.status === 'Pending') {
+        <button class="reject-btn" (click)="rejectLeave(selectedLeave)">Reject</button>
+        <button class="primary-btn" (click)="approveLeave(selectedLeave)">Approve Leave</button>
+        }
+      </div>
+
+    </div>
+  </div>
+
+  }
+
+</div>

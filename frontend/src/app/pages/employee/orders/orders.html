@@ -1,0 +1,270 @@
+<div class="orders-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">RESTAURANT MANAGEMENT</span>
+      <h1>Orders <span class="title-count">{{ totalOrders }}</span></h1>
+      <p>Manage dine-in, takeaway and customer orders.</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Total Orders</span>
+        <div class="stat-icon orange">▤</div>
+      </div>
+      <h2>{{ totalOrders }}</h2>
+      <small>Today's orders</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Pending Orders</span>
+        <div class="stat-icon yellow">◷</div>
+      </div>
+      <h2>{{ pendingOrders }}</h2>
+      <small>New and preparing</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Ready Orders</span>
+        <div class="stat-icon green">✓</div>
+      </div>
+      <h2>{{ readyOrders }}</h2>
+      <small>Awaiting handover</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Completed</span>
+        <div class="stat-icon blue">▣</div>
+      </div>
+      <h2>{{ completedOrders }}</h2>
+      <small>Successfully served</small>
+    </div>
+
+  </div>
+
+  <!-- Orders Section -->
+  <div class="orders-container">
+
+    <div class="orders-heading">
+      <div>
+        <h2>All Orders</h2>
+        <p>Track and manage restaurant orders</p>
+      </div>
+
+      <button class="export-btn">⇩ Export</button>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="toolbar">
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Search order ID, customer or phone..."
+          [value]="searchText"
+          (input)="searchText = $any($event.target).value"
+        />
+      </div>
+
+      <select
+        [value]="selectedType"
+        (change)="setType($any($event.target).value)"
+      >
+        <option value="All">All Order Types</option>
+        <option value="Dine-in">Dine-in</option>
+        <option value="Takeaway">Takeaway</option>
+      </select>
+
+    </div>
+
+    <!-- Status Tabs -->
+    <div class="filter-tabs">
+
+      <button
+        [class.active]="selectedFilter === 'All'"
+        (click)="setFilter('All')"
+      >
+        All Orders
+      </button>
+
+      <button
+        [class.active]="selectedFilter === 'New'"
+        (click)="setFilter('New')"
+      >
+        New
+      </button>
+
+      <button
+        [class.active]="selectedFilter === 'Preparing'"
+        (click)="setFilter('Preparing')"
+      >
+        Preparing
+      </button>
+
+      <button
+        [class.active]="selectedFilter === 'Ready'"
+        (click)="setFilter('Ready')"
+      >
+        Ready
+      </button>
+
+      <button
+        [class.active]="selectedFilter === 'Completed'"
+        (click)="setFilter('Completed')"
+      >
+        Completed
+      </button>
+
+      <button
+        [class.active]="selectedFilter === 'Cancelled'"
+        (click)="setFilter('Cancelled')"
+      >
+        Cancelled
+      </button>
+
+    </div>
+
+    <!-- Orders Table -->
+    <div class="table-wrapper">
+
+      <table>
+        <thead>
+        <tr>
+          <th>ORDER ID</th>
+          <th>CUSTOMER</th>
+          <th>ORDER TYPE</th>
+          <th>ITEMS</th>
+          <th>AMOUNT</th>
+          <th>PAYMENT</th>
+          <th>STATUS</th>
+          <th>TIME</th>
+          <th>ACTIONS</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        @for (order of filteredOrders; track order.id) {
+
+        <tr>
+          <td>
+            <strong class="order-id">{{ order.id }}</strong>
+          </td>
+
+          <td>
+            <div class="customer-name">{{ order.customer }}</div>
+            <small class="customer-phone">{{ order.phone }}</small>
+          </td>
+
+          <td>
+            <div class="order-type">
+              <span>{{ order.type === 'Dine-in' ? '▥' : '▣' }}</span>
+              {{ order.type }}
+            </div>
+            <small class="table-number">{{ order.table }}</small>
+          </td>
+
+          <td>{{ order.items }} items</td>
+
+          <td>
+            <strong>₹{{ order.amount }}</strong>
+          </td>
+
+          <td>
+                <span
+                  class="payment-badge"
+                  [class.paid]="order.payment === 'Paid'"
+                  [class.unpaid]="order.payment === 'Pending'"
+                >
+                  {{ order.payment }}
+                </span>
+          </td>
+
+          <td>
+                <span
+                  class="status-badge"
+                  [class.new]="order.status === 'New'"
+                  [class.preparing]="order.status === 'Preparing'"
+                  [class.ready]="order.status === 'Ready'"
+                  [class.completed]="order.status === 'Completed'"
+                  [class.cancelled]="order.status === 'Cancelled'"
+                >
+                  {{ order.status }}
+                </span>
+          </td>
+
+          <td class="order-time">{{ order.time }}</td>
+
+          <td>
+            <div class="action-buttons">
+
+              <button
+                class="view-btn"
+                title="View Order"
+                (click)="viewOrder(order)"
+              >
+                ↗
+              </button>
+
+              @if (
+              order.status !== 'Completed' &&
+              order.status !== 'Cancelled'
+              ) {
+              <button
+                class="update-btn"
+                title="Update Status"
+                (click)="updateStatus(order)"
+              >
+                →
+              </button>
+
+              <button
+                class="cancel-btn"
+                title="Cancel Order"
+                (click)="cancelOrder(order)"
+              >
+                ×
+              </button>
+              }
+
+            </div>
+          </td>
+        </tr>
+
+        } @empty {
+
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <span>▤</span>
+              <h3>No Orders Found</h3>
+              <p>Try changing your search or filters.</p>
+            </div>
+          </td>
+        </tr>
+
+        }
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="table-footer">
+      <span>Showing {{ filteredOrders.length }} of {{ totalOrders }} orders</span>
+      <span>Restaurant Order Management</span>
+    </div>
+
+  </div>
+
+</div>

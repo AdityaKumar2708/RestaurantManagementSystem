@@ -1,0 +1,90 @@
+
+<aside class="sidebar" [class.closed]="!sidebarOpen">
+
+  <!-- Branding -->
+  <div class="brand">
+    <div class="brand-logo">R</div>
+
+    <div class="brand-info">
+      <h2>Restaurant</h2>
+      <span>Management System</span>
+    </div>
+  </div>
+
+  <button class="close-btn" (click)="closeSidebar()">×</button>
+
+  <!-- Admin / Employee Panel Switch -->
+  @if (isAdmin) {
+  <button class="panel-switch" (click)="switchPanel()">
+
+    <div class="switch-icon">
+      {{ isAdminPanel ? '▦' : '♙' }}
+    </div>
+
+    <div class="switch-info">
+      <span>{{ isAdminPanel ? 'Admin Panel' : 'Employee Panel' }}</span>
+      <small>
+        {{ isAdminPanel ? 'Switch to Employee' : 'Switch to Admin' }}
+      </small>
+    </div>
+
+    <span class="switch-arrow">⇄</span>
+
+  </button>
+  }
+
+  <!-- Navigation Heading -->
+  <div class="nav-heading">
+    {{ isAdminPanel ? 'ADMINISTRATION' : 'EMPLOYEE MENU' }}
+  </div>
+
+  <!-- Quick Links -->
+  <nav class="nav-links">
+
+    @for (link of links; track link.route) {
+    <button
+      class="nav-item"
+      [class.active]="activeLink === link.name"
+      (click)="selectLink(link)">
+
+      <span class="nav-icon">{{ link.icon }}</span>
+
+      <span class="nav-label">{{ link.name }}</span>
+
+      @if (activeLink === link.name) {
+      <span class="active-indicator"></span>
+      }
+
+    </button>
+    }
+
+  </nav>
+
+  <!-- Sidebar Bottom -->
+  <div class="sidebar-bottom">
+
+    <div class="help-card">
+      <div class="help-icon">?</div>
+
+      <div>
+        <h4>Need Help?</h4>
+        <p>Contact your administrator</p>
+      </div>
+    </div>
+
+    <div class="user-profile">
+
+      <div class="avatar">AD</div>
+
+      <div class="user-info">
+        <h4>Admin User</h4>
+        <span>{{ isAdminPanel ? 'System Administrator' : 'Employee' }}</span>
+      </div>
+
+      <button class="more-btn">⋮</button>
+
+    </div>
+
+  </div>
+
+</aside>

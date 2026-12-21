@@ -1,0 +1,239 @@
+
+<div class="dashboard">
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div>
+      <span class="eyebrow">RESTAURANT OVERVIEW</span>
+      <h1>Good afternoon, Admin <span class="wave">✦</span></h1>
+      <p>Here's what's happening in your restaurant today.</p>
+    </div>
+
+    <div class="header-right">
+      <div class="date-box">
+        <span class="date-icon">▦</span>
+        <span>{{ formattedDate }}</span>
+      </div>
+      <button class="refresh-btn" (click)="quickAction('Refresh')">↻</button>
+    </div>
+  </header>
+
+  <!-- KPI Cards -->
+  <section class="stats-grid">
+
+    @for (stat of stats; track stat.title) {
+    <div class="stat-card">
+
+      <div class="stat-top">
+        <span class="stat-title">{{ stat.title }}</span>
+        <div class="stat-icon" [class]="stat.color">
+          {{ stat.icon }}
+        </div>
+      </div>
+
+      <h2>{{ stat.value }}</h2>
+
+      <div class="stat-bottom">
+          <span class="stat-change" [class.live]="stat.change === 'Live'">
+            {{ stat.change }}
+          </span>
+        <span class="stat-note">{{ stat.note }}</span>
+      </div>
+
+    </div>
+    }
+
+  </section>
+
+  <!-- Main Dashboard Grid -->
+  <section class="main-grid">
+
+    <!-- Sales Overview -->
+    <div class="panel sales-panel">
+
+      <div class="panel-header">
+        <div>
+          <h3>Sales Overview</h3>
+          <p>Weekly revenue performance</p>
+        </div>
+
+        <select aria-label="Sales period">
+          <option>This Week</option>
+          <option>This Month</option>
+        </select>
+      </div>
+
+      <div class="sales-summary">
+        <h2>₹1,84,650</h2>
+        <span class="growth">↗ 14.5% <small>vs last week</small></span>
+      </div>
+
+      <div class="chart">
+        @for (item of salesData; track item.day) {
+        <div class="chart-column">
+
+          <div class="bar-area">
+            <div
+              class="bar"
+              [style.height.%]="(item.amount / maxSales) * 100">
+            </div>
+          </div>
+
+          <span class="chart-label">{{ item.day }}</span>
+
+        </div>
+        }
+      </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="panel actions-panel">
+
+      <div class="panel-header">
+        <div>
+          <h3>Quick Actions</h3>
+          <p>Common restaurant operations</p>
+        </div>
+      </div>
+
+      <div class="action-list">
+
+        <button class="action-item" (click)="quickAction('New Order')">
+          <span class="action-icon orange-bg">＋</span>
+          <span class="action-info">
+            <strong>New Order</strong>
+            <small>Create a customer order</small>
+          </span>
+          <span class="action-arrow">→</span>
+        </button>
+
+        <button class="action-item" (click)="quickAction('Billing')">
+          <span class="action-icon green-bg">₹</span>
+          <span class="action-info">
+            <strong>Open Billing</strong>
+            <small>Generate and manage bills</small>
+          </span>
+          <span class="action-arrow">→</span>
+        </button>
+
+        <button class="action-item" (click)="quickAction('Tables')">
+          <span class="action-icon blue-bg">▦</span>
+          <span class="action-info">
+            <strong>Manage Tables</strong>
+            <small>View table availability</small>
+          </span>
+          <span class="action-arrow">→</span>
+        </button>
+
+        <button class="action-item" (click)="quickAction('Items')">
+          <span class="action-icon purple-bg">◫</span>
+          <span class="action-info">
+            <strong>Manage Items</strong>
+            <small>Update your food menu</small>
+          </span>
+          <span class="action-arrow">→</span>
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Bottom Grid -->
+  <section class="bottom-grid">
+
+    <!-- Recent Orders -->
+    <div class="panel orders-panel">
+
+      <div class="panel-header">
+        <div>
+          <h3>Recent Orders</h3>
+          <p>Latest restaurant transactions</p>
+        </div>
+
+        <button class="text-btn" (click)="viewAllOrders()">
+          View All →
+        </button>
+      </div>
+
+      <div class="table-wrapper">
+
+        <table>
+          <thead>
+          <tr>
+            <th>ORDER ID</th>
+            <th>CUSTOMER</th>
+            <th>TYPE</th>
+            <th>ITEMS</th>
+            <th>AMOUNT</th>
+            <th>STATUS</th>
+            <th>TIME</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          @for (order of recentOrders; track order.id) {
+          <tr>
+            <td class="order-id">{{ order.id }}</td>
+            <td class="customer-name">{{ order.customer }}</td>
+            <td>{{ order.type }}</td>
+            <td>{{ order.items }}</td>
+            <td class="amount">₹{{ order.amount }}</td>
+            <td>
+                  <span class="status" [class]="order.status.toLowerCase()">
+                    <span class="status-dot"></span>
+                    {{ order.status }}
+                  </span>
+            </td>
+            <td class="order-time">{{ order.time }}</td>
+          </tr>
+          }
+          </tbody>
+        </table>
+
+      </div>
+
+    </div>
+
+    <!-- Popular Items -->
+    <div class="panel popular-panel">
+
+      <div class="panel-header">
+        <div>
+          <h3>Popular Items</h3>
+          <p>Top selling menu items</p>
+        </div>
+      </div>
+
+      <div class="popular-list">
+
+        @for (item of popularItems; track item.name) {
+        <div class="popular-item">
+
+          <div class="food-icon">✦</div>
+
+          <div class="popular-info">
+            <strong>{{ item.name }}</strong>
+            <small>{{ item.category }} · {{ item.sold }} sold</small>
+          </div>
+
+          <span class="popular-amount">{{ item.amount }}</span>
+
+        </div>
+        }
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Footer Note -->
+  <footer class="dashboard-footer">
+    <span>Restaurant Management System</span>
+    <span>Dashboard overview · Demo data</span>
+  </footer>
+
+</div>

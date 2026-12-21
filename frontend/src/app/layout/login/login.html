@@ -1,0 +1,163 @@
+
+<div class="login-page">
+
+  <div class="login-left">
+
+    <div class="brand">
+      <div class="brand-logo">R</div>
+      <div>
+        <h2>Restaurant</h2>
+        <span>Management System</span>
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <span class="hero-tag">RESTAURANT MANAGEMENT</span>
+
+      <h1>Everything you need.<br>
+        <span>One smart system.</span>
+      </h1>
+
+      <p>
+        Manage your restaurant operations, employees, orders and
+        business performance from one centralized platform.
+      </p>
+
+      <div class="hero-features">
+        <div>
+          <span class="feature-icon">▦</span>
+          <span>Smart Dashboard</span>
+        </div>
+
+        <div>
+          <span class="feature-icon">♙</span>
+          <span>Employee Management</span>
+        </div>
+
+        <div>
+          <span class="feature-icon">▤</span>
+          <span>Order & Billing Control</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="left-footer">
+      Restaurant Management System · Secure Workspace
+    </div>
+
+  </div>
+
+  <div class="login-right">
+
+    <div class="login-card">
+
+      <div class="mobile-brand">
+        <div class="brand-logo">R</div>
+        <h2>Restaurant</h2>
+      </div>
+
+      <div class="login-heading">
+        <span class="welcome-tag">WELCOME BACK</span>
+        <h1>Sign in to your account</h1>
+        <p>Enter your credentials to access your workspace.</p>
+      </div>
+
+      <div class="role-selector">
+        <button
+          type="button"
+          [class.active]="role === 'Employee'"
+          (click)="setRole('Employee')">
+
+          <span class="role-icon">♙</span>
+          <span>
+            <strong>Employee</strong>
+            <small>Staff workspace</small>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          [class.active]="role === 'Admin'"
+          (click)="setRole('Admin')">
+
+          <span class="role-icon">▦</span>
+          <span>
+            <strong>Administrator</strong>
+            <small>Manage restaurant</small>
+          </span>
+        </button>
+      </div>
+
+      <form (ngSubmit)="login()">
+
+        <div class="form-group">
+          <label>Email Address</label>
+
+          <div class="input-wrapper">
+            <span class="input-icon">✉</span>
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="Enter your email"
+              autocomplete="username"
+              required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+
+          <div class="input-wrapper">
+            <span class="input-icon">♙</span>
+
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required>
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="showPassword = !showPassword">
+              {{ showPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+        </div>
+
+        @if (errorMessage) {
+        <div class="error-message">
+          <span>!</span>
+          {{ errorMessage }}
+        </div>
+        }
+
+        <button
+          type="submit"
+          class="login-btn"
+          [disabled]="loading">
+
+          {{ loading ? 'Signing in...' : 'Sign In to ' + role }}
+
+          <span>→</span>
+        </button>
+
+      </form>
+
+      <div class="login-security">
+        <span>▣</span>
+        Your account is protected by secure access controls.
+      </div>
+
+    </div>
+
+    <div class="right-footer">
+      © 2026 Restaurant Management System
+    </div>
+
+  </div>
+
+</div>

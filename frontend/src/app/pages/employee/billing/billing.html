@@ -1,0 +1,240 @@
+
+<div class="billing-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">RESTAURANT POS</span>
+      <h1>Billing & Orders</h1>
+      <p>Create dine-in and takeaway orders, manage cart and billing.</p>
+    </div>
+
+    <div class="header-badge">
+      <span class="status-dot"></span>
+      Counter Active
+    </div>
+  </div>
+
+  <div class="order-type-card">
+    <button
+      [class.selected]="orderType === 'Dine-in'"
+      (click)="orderType = 'Dine-in'">
+      <span class="type-icon">♨</span>
+      <span>
+        <strong>Dine-in</strong>
+        <small>Customer eats at restaurant</small>
+      </span>
+    </button>
+
+    <button
+      [class.selected]="orderType === 'Takeaway'"
+      (click)="orderType = 'Takeaway'">
+      <span class="type-icon">▣</span>
+      <span>
+        <strong>Takeaway</strong>
+        <small>Pack order for customer</small>
+      </span>
+    </button>
+  </div>
+
+  <div class="billing-layout">
+
+    <section class="menu-section">
+
+      <div class="menu-header">
+        <div>
+          <h2>Food Menu</h2>
+          <p>Select items to add to the order</p>
+        </div>
+
+        <span class="item-count">{{ filteredItems.length }} Items</span>
+      </div>
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          placeholder="Search food items..." />
+      </div>
+
+      <div class="filter-row">
+        @for (category of categories; track category) {
+        <button
+          [class.active]="selectedCategory === category"
+          (click)="selectedCategory = category">
+          {{ category }}
+        </button>
+        }
+      </div>
+
+      <div class="food-filter">
+        <button
+          [class.active]="foodFilter === 'All'"
+          (click)="foodFilter = 'All'">
+          All
+        </button>
+
+        <button
+          [class.active]="foodFilter === 'Veg'"
+          (click)="foodFilter = 'Veg'">
+          <span class="veg-symbol"></span> Veg
+        </button>
+
+        <button
+          [class.active]="foodFilter === 'Non-Veg'"
+          (click)="foodFilter = 'Non-Veg'">
+          <span class="nonveg-symbol"></span> Non-Veg
+        </button>
+      </div>
+
+      <div class="food-grid">
+        @for (item of filteredItems; track item.id) {
+        <div class="food-card">
+
+          <div class="food-image">
+            {{ item.icon }}
+
+            <span
+              class="food-type"
+              [class.nonveg]="item.type === 'Non-Veg'">
+                {{ item.type === 'Veg' ? '🟢' : '🔴' }}
+              </span>
+          </div>
+
+          <div class="food-details">
+            <span class="food-category">{{ item.category }}</span>
+            <h3>{{ item.name }}</h3>
+
+            <div class="food-bottom">
+              <strong>₹{{ item.price }}</strong>
+
+              <button (click)="addToCart(item)">
+                + Add
+              </button>
+            </div>
+          </div>
+
+        </div>
+        }
+      </div>
+
+      @if (filteredItems.length === 0) {
+      <div class="empty-menu">
+        No food items found.
+      </div>
+      }
+
+    </section>
+
+    <aside class="cart-section">
+
+      <div class="cart-header">
+        <div>
+          <h2>Current Order</h2>
+          <p>Order details & checkout</p>
+        </div>
+
+        <span class="cart-count">{{ cart.length }}</span>
+      </div>
+
+      <div class="customer-form">
+        <label>Customer Name (Optional)</label>
+        <input
+          [(ngModel)]="customerName"
+          placeholder="Enter customer name" />
+
+        <label>Phone Number (Optional)</label>
+        <input
+          [(ngModel)]="customerPhone"
+          placeholder="Enter phone number"
+          maxlength="10" />
+
+        @if (orderType === 'Dine-in') {
+        <label>Table Number *</label>
+        <input
+          [(ngModel)]="tableNumber"
+          placeholder="Enter table number" />
+        }
+      </div>
+
+      <div class="cart-items">
+
+        @if (cart.length === 0) {
+        <div class="empty-cart">
+          <div class="empty-icon">🛒</div>
+          <h3>Your cart is empty</h3>
+          <p>Select food items from the menu.</p>
+        </div>
+        }
+
+        @for (item of cart; track item.id) {
+        <div class="cart-item">
+
+          <div class="cart-item-info">
+            <h4>{{ item.name }}</h4>
+            <span>₹{{ item.price }} each</span>
+          </div>
+
+          <div class="quantity-control">
+            <button (click)="decreaseQuantity(item)">−</button>
+            <span>{{ item.quantity }}</span>
+            <button (click)="increaseQuantity(item)">+</button>
+          </div>
+
+          <strong>₹{{ item.price * item.quantity }}</strong>
+
+        </div>
+        }
+
+      </div>
+
+      <div class="bill-summary">
+        <div>
+          <span>Subtotal</span>
+          <strong>₹{{ subtotal }}</strong>
+        </div>
+
+        <div>
+          <span>GST (5%)</span>
+          <strong>₹{{ tax }}</strong>
+        </div>
+
+        <div class="grand-total">
+          <span>Total Amount</span>
+          <strong>₹{{ grandTotal }}</strong>
+        </div>
+      </div>
+
+      <div class="payment-section">
+        <label>Payment Method</label>
+
+        <div class="payment-options">
+          <button
+            [class.active]="paymentMethod === 'Cash'"
+            (click)="paymentMethod = 'Cash'">
+            ₹ Cash
+          </button>
+
+          <button
+            [class.active]="paymentMethod === 'UPI'"
+            (click)="paymentMethod = 'UPI'">
+            ▦ UPI
+          </button>
+
+          <button
+            [class.active]="paymentMethod === 'Card'"
+            (click)="paymentMethod = 'Card'">
+            ▣ Card
+          </button>
+        </div>
+      </div>
+
+      <button class="place-order-btn" (click)="placeOrder()">
+        Create Order · ₹{{ grandTotal }}
+      </button>
+
+    </aside>
+
+  </div>
+
+</div>

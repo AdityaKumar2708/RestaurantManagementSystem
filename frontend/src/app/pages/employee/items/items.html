@@ -1,0 +1,304 @@
+
+<div class="items-page">
+
+  <!-- Header -->
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">RESTAURANT MANAGEMENT</span>
+      <h1>Menu Items</h1>
+      <p>Manage your restaurant menu, prices and availability.</p>
+    </div>
+
+    <button class="add-item-btn" (click)="openAddModal()">
+      <span>＋</span> Add Item
+    </button>
+  </header>
+
+  <!-- Statistics -->
+  <section class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon orange">▤</div>
+      <div>
+        <span>Total Items</span>
+        <h2>{{ totalItems }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <div>
+        <span>Available Items</span>
+        <h2>{{ availableItems }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon leaf">♧</div>
+      <div>
+        <span>Veg Items</span>
+        <h2>{{ vegItems }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">♨</div>
+      <div>
+        <span>Non-Veg Items</span>
+        <h2>{{ nonVegItems }}</h2>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Filters -->
+  <section class="filter-section">
+
+    <div class="search-box">
+      <span>⌕</span>
+      <input
+        type="text"
+        placeholder="Search food items..."
+        [(ngModel)]="searchText">
+    </div>
+
+    <div class="category-filters">
+      @for (category of categories; track category) {
+      <button
+        [class.active]="selectedCategory === category"
+        (click)="selectedCategory = category">
+        {{ category }}
+      </button>
+      }
+    </div>
+
+    <div class="type-filters">
+      <button
+        [class.active]="selectedType === 'All'"
+        (click)="selectedType = 'All'">
+        All Types
+      </button>
+
+      <button
+        [class.active]="selectedType === 'Veg'"
+        (click)="selectedType = 'Veg'">
+        <span class="veg-symbol"></span> Veg
+      </button>
+
+      <button
+        [class.active]="selectedType === 'Non-Veg'"
+        (click)="selectedType = 'Non-Veg'">
+        <span class="nonveg-symbol"></span> Non-Veg
+      </button>
+    </div>
+
+  </section>
+
+  <!-- Listing Header -->
+  <div class="listing-header">
+    <div>
+      <h2>All Menu Items</h2>
+      <p>{{ filteredItems.length }} items found</p>
+    </div>
+
+    <span class="menu-label">RESTAURANT MENU</span>
+  </div>
+
+  <!-- Items Grid -->
+  <section class="items-grid">
+
+    @for (item of filteredItems; track item.id) {
+
+    <article class="item-card">
+
+      <div class="item-image">
+        <div class="food-placeholder">🍽</div>
+
+        <span class="food-type" [class.nonveg]="item.type === 'Non-Veg'">
+            <span [class.veg-symbol]="item.type === 'Veg'"
+                  [class.nonveg-symbol]="item.type === 'Non-Veg'">
+            </span>
+            {{ item.type }}
+          </span>
+
+        <span class="availability"
+              [class.unavailable]="!item.available">
+            {{ item.available ? 'Available' : 'Unavailable' }}
+          </span>
+      </div>
+
+      <div class="item-details">
+
+        <div class="item-category">{{ item.category }}</div>
+
+        <h3>{{ item.name }}</h3>
+
+        <p class="item-description">{{ item.description }}</p>
+
+        <div class="item-meta">
+          <span>◷ {{ item.preparationTime }} min</span>
+        </div>
+
+        <div class="item-card-footer">
+
+          <div class="item-price">
+            <small>Price</small>
+            <strong>₹{{ item.price }}</strong>
+          </div>
+
+          <button
+            class="availability-btn"
+            [class.off]="!item.available"
+            (click)="toggleAvailability(item)">
+            {{ item.available ? 'Disable' : 'Enable' }}
+          </button>
+
+        </div>
+
+      </div>
+
+    </article>
+
+    } @empty {
+
+    <div class="empty-state">
+      <div>⌕</div>
+      <h3>No items found</h3>
+      <p>Try changing your search or filters.</p>
+    </div>
+
+    }
+
+  </section>
+
+</div>
+
+<!-- Add Item Modal -->
+@if (showAddModal) {
+
+<div class="modal-overlay" (click)="closeAddModal()">
+
+  <div class="add-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">MENU MANAGEMENT</span>
+        <h2>Add New Item</h2>
+        <p>Add a new food item to your restaurant menu.</p>
+      </div>
+
+      <button class="modal-close" (click)="closeAddModal()">×</button>
+    </div>
+
+    <form (ngSubmit)="addItem()">
+
+      <label>
+        Item Name
+        <input
+          type="text"
+          name="name"
+          [(ngModel)]="newItem.name"
+          placeholder="Enter item name"
+          required>
+      </label>
+
+      <!-- Item Image -->
+      <div class="form-group">
+        <label for="itemImage">Item Image</label>
+
+        <div class="image-upload-box">
+          <input
+            type="file"
+            id="itemImage"
+            accept="image/*"
+            (change)="onImageSelected($event)"
+          />
+
+          @if (imagePreview) {
+          <div class="image-preview">
+            <img [src]="imagePreview" alt="Item Preview" />
+            <button type="button" (click)="removeImage()">Remove</button>
+          </div>
+          } @else {
+          <div class="upload-placeholder">
+            <span>＋</span>
+            <p>Upload Food Image</p>
+            <small>PNG, JPG or WEBP</small>
+          </div>
+          }
+        </div>
+      </div>
+
+      <label>
+        Description
+        <input
+          type="text"
+          name="description"
+          [(ngModel)]="newItem.description"
+          placeholder="Short item description">
+      </label>
+
+      <div class="form-row">
+
+        <label>
+          Category
+          <select name="category" [(ngModel)]="newItem.category">
+            @for (category of categories; track category) {
+            @if (category !== 'All') {
+            <option [value]="category">{{ category }}</option>
+            }
+            }
+          </select>
+        </label>
+
+        <label>
+          Food Type
+          <select name="type" [(ngModel)]="newItem.type">
+            <option value="Veg">Veg</option>
+            <option value="Non-Veg">Non-Veg</option>
+          </select>
+        </label>
+
+      </div>
+
+      <div class="form-row">
+
+        <label>
+          Price (₹)
+          <input
+            type="number"
+            name="price"
+            [(ngModel)]="newItem.price"
+            min="1"
+            required>
+        </label>
+
+        <label>
+          Preparation Time (min)
+          <input
+            type="number"
+            name="preparationTime"
+            [(ngModel)]="newItem.preparationTime"
+            min="1"
+            required>
+        </label>
+
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="closeAddModal()">
+          Cancel
+        </button>
+
+        <button type="submit" class="save-btn">
+          + Add Item
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+}

@@ -1,0 +1,168 @@
+
+<div class="categories-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">MENU MANAGEMENT</span>
+      <h1>Categories</h1>
+      <p>Organize your restaurant menu and manage food categories.</p>
+    </div>
+
+    <button class="primary-btn" (click)="openAddModal()">
+      <span>＋</span> Add Category
+    </button>
+  </header>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <span>Total Categories</span>
+      <h2>{{ categories.length }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Active Categories</span>
+      <h2>{{ categories.filter(c => c.status === 'Active').length }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Menu Items</span>
+      <h2>{{ categories.reduce((sum, c) => sum + c.itemCount, 0) }}</h2>
+    </div>
+  </section>
+
+  <section class="category-section">
+
+    <div class="section-header">
+      <div>
+        <h2>Category List</h2>
+        <p>Manage all your restaurant categories.</p>
+      </div>
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Search categories..."
+          [(ngModel)]="searchText"
+        />
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>Category Name</th>
+          <th>Description</th>
+          <th>Menu Items</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (category of filteredCategories; track category.id) {
+        <tr>
+          <td>
+            <div class="category-name">
+              <div class="category-icon">▧</div>
+              <strong>{{ category.name }}</strong>
+            </div>
+          </td>
+
+          <td>{{ category.description }}</td>
+
+          <td>
+            <span class="item-count">{{ category.itemCount }} Items</span>
+          </td>
+
+          <td>
+                <span class="status"
+                      [class.inactive]="category.status === 'Inactive'">
+                  {{ category.status }}
+                </span>
+          </td>
+
+          <td>
+            <div class="actions">
+              <button class="edit-btn"
+                      (click)="openEditModal(category)">
+                Edit
+              </button>
+
+              <button class="status-btn"
+                      (click)="toggleStatus(category)">
+                {{ category.status === 'Active' ? 'Disable' : 'Enable' }}
+              </button>
+
+              <button class="delete-btn"
+                      (click)="deleteCategory(category)">
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="5" class="empty-state">
+            No categories found.
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  @if (showModal) {
+  <div class="modal-overlay">
+    <div class="category-modal">
+
+      <button class="close-btn" (click)="showModal = false">×</button>
+
+      <span class="eyebrow">MENU CONFIGURATION</span>
+
+      <h2>{{ isEditing ? 'Edit Category' : 'Add New Category' }}</h2>
+      <p>Create and organize your restaurant menu categories.</p>
+
+      <div class="form-group">
+        <label>Category Name</label>
+        <input
+          type="text"
+          [(ngModel)]="categoryForm.name"
+          placeholder="Enter category name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea
+          [(ngModel)]="categoryForm.description"
+          placeholder="Enter category description">
+          </textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Category Status</label>
+        <select [(ngModel)]="categoryForm.status">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button class="cancel-btn" (click)="showModal = false">
+          Cancel
+        </button>
+
+        <button class="primary-btn" (click)="saveCategory()">
+          {{ isEditing ? 'Save Changes' : '+ Create Category' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+  }
+
+</div>

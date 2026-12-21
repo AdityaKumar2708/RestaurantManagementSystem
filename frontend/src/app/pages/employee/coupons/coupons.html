@@ -1,0 +1,432 @@
+
+<div class="coupon-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">RESTAURANT MANAGEMENT</span>
+      <h1>Offers & Promotions</h1>
+      <p>Manage food discounts and promotional coupon codes.</p>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <span class="summary-icon orange">%</span>
+      <div>
+        <small>Active Discounts</small>
+        <h2>{{ discounts.filter(d => d.status === 'Active').length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <span class="summary-icon green">🎟</span>
+      <div>
+        <small>Active Coupons</small>
+        <h2>{{ coupons.filter(c => c.status === 'Active').length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <span class="summary-icon blue">₹</span>
+      <div>
+        <small>Promotion Types</small>
+        <h2>02</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button
+      [class.active]="activeTab === 'discounts'"
+      (click)="activeTab = 'discounts'">
+      <span>%</span>
+      Discounts
+      <small>{{ discounts.length }}</small>
+    </button>
+
+    <button
+      [class.active]="activeTab === 'coupons'"
+      (click)="activeTab = 'coupons'">
+      <span>🎟</span>
+      Coupons
+      <small>{{ coupons.length }}</small>
+    </button>
+  </div>
+
+  <!-- DISCOUNTS -->
+
+  @if (activeTab === 'discounts') {
+  <section class="content-section">
+
+    <div class="section-header">
+      <div>
+        <h2>Item Discounts</h2>
+        <p>Apply percentage or fixed discounts to selected menu items.</p>
+      </div>
+
+      <button class="primary-btn" (click)="createDiscount()">
+        + Create Discount
+      </button>
+    </div>
+
+    <div class="discount-grid">
+
+      @for (discount of discounts; track discount.id) {
+      <div class="discount-card" (click)="openDiscountItems(discount.id)">
+
+        <div class="discount-top">
+          <span class="discount-tag">
+            {{ discount.type === 'percentage' ? 'PERCENTAGE' : 'FIXED AMOUNT' }}
+          </span>
+
+          <button
+            class="status-btn"
+            [class.inactive]="discount.status === 'Inactive'"
+            (click)="toggleDiscountStatus(discount); $event.stopPropagation()">
+            {{ discount.status }}
+          </button>
+        </div>
+
+        <div class="discount-value">
+          @if (discount.type === 'percentage') {
+          {{ discount.value }}<span>% OFF</span>
+          } @else {
+          ₹{{ discount.value }}<span> OFF</span>
+          }
+        </div>
+
+        <h3>{{ discount.name }}</h3>
+
+        <div class="discount-meta">
+          <span>📅 {{ discount.startDate }}</span>
+          <span>Expires {{ discount.expiryDate }}</span>
+        </div>
+
+        <div class="discount-footer">
+          <span>{{ discount.itemIds.length }} items included</span>
+          <span class="view-link">Manage Items →</span>
+        </div>
+
+      </div>
+      }
+
+      @if (discounts.length === 0) {
+      <div class="empty-state">
+        <span>%</span>
+        <h3>No discounts created</h3>
+        <p>Create a discount to offer deals on selected food items.</p>
+      </div>
+      }
+
+    </div>
+  </section>
+  }
+
+  <!-- COUPONS -->
+
+  @if (activeTab === 'coupons') {
+  <section class="content-section">
+
+    <div class="section-header">
+      <div>
+        <h2>Coupon Codes</h2>
+        <p>Promotional codes customers can apply to their orders.</p>
+      </div>
+
+      <button class="primary-btn" (click)="createCoupon()">
+        + Create Coupon
+      </button>
+    </div>
+
+    <div class="coupon-grid">
+
+      @for (coupon of coupons; track coupon.id) {
+      <div class="coupon-card">
+
+        <div class="coupon-card-header">
+          <div class="coupon-code">{{ coupon.code }}</div>
+
+          <button
+            class="status-btn"
+            [class.inactive]="coupon.status === 'Inactive'"
+            (click)="toggleCouponStatus(coupon)">
+            {{ coupon.status }}
+          </button>
+        </div>
+
+        <h2>{{ coupon.percentage }}% OFF</h2>
+        <p>{{ coupon.description }}</p>
+
+        <div class="coupon-details">
+          <div>
+            <small>Minimum Order</small>
+            <strong>₹{{ coupon.minimumOrder }}</strong>
+          </div>
+
+          <div>
+            <small>Usage Limit</small>
+            <strong>{{ coupon.usageLimit }}</strong>
+          </div>
+        </div>
+
+        <div class="coupon-date">
+          {{ coupon.startDate }} — {{ coupon.endDate }}
+        </div>
+
+        <div class="coupon-actions">
+          <span>{{ coupon.offerType }} · {{ coupon.target }}</span>
+          <button class="delete-btn" (click)="deleteCoupon(coupon.id)">
+            Delete
+          </button>
+        </div>
+
+      </div>
+      }
+
+    </div>
+  </section>
+  }
+
+</div>
+
+<!-- CREATE DISCOUNT MODAL -->
+
+@if (showDiscountModal) {
+<div class="modal-overlay" (click)="showDiscountModal = false">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">DISCOUNT CONFIGURATION</span>
+        <h2>Create New Discount</h2>
+        <p>Set discount value, validity and applicable food items.</p>
+      </div>
+
+      <button class="close-btn" (click)="showDiscountModal = false">×</button>
+    </div>
+
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label>Discount Name</label>
+        <input
+          [(ngModel)]="discountForm.name"
+          placeholder="e.g. Lunch Special">
+      </div>
+
+      <div class="form-group">
+        <label>Discount Type</label>
+        <select [(ngModel)]="discountForm.type">
+          <option value="percentage">Percentage (%)</option>
+          <option value="fixed">Fixed Amount (₹)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>
+          Discount Value
+          {{ discountForm.type === 'percentage' ? '(%)' : '(₹)' }}
+        </label>
+
+        <input
+          type="number"
+          min="1"
+          [max]="discountForm.type === 'percentage' ? 100 : null"
+          [(ngModel)]="discountForm.value">
+      </div>
+
+      <div class="form-group">
+        <label>Start Date</label>
+        <input type="date" [(ngModel)]="discountForm.startDate">
+      </div>
+
+      <div class="form-group">
+        <label>Expiry Date</label>
+        <input type="date" [(ngModel)]="discountForm.expiryDate">
+      </div>
+
+      <div class="form-group full">
+        <label>Discount Status</label>
+        <select [(ngModel)]="discountForm.status">
+          <option>Active</option>
+          <option>Inactive</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="modal-actions">
+      <button class="secondary-btn" (click)="showDiscountModal = false">
+        Cancel
+      </button>
+
+      <button class="primary-btn" (click)="saveDiscount()">
+        Create Discount
+      </button>
+    </div>
+
+  </div>
+</div>
+}
+
+<!-- CREATE COUPON MODAL -->
+
+@if (showCouponModal) {
+<div class="modal-overlay" (click)="showCouponModal = false">
+  <div class="modal-box coupon-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">PROMOTION CONFIGURATION</span>
+        <h2>Create New Coupon</h2>
+        <p>Configure discount codes and offer eligibility.</p>
+      </div>
+
+      <button class="close-btn" (click)="showCouponModal = false">×</button>
+    </div>
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Coupon Code</label>
+        <input
+          [(ngModel)]="couponForm.code"
+          placeholder="e.g. WELCOME20">
+      </div>
+
+      <div class="form-group">
+        <label>Discount Percentage (%)</label>
+        <input type="number" min="1" max="100"
+               [(ngModel)]="couponForm.percentage">
+      </div>
+
+      <div class="form-group full">
+        <label>Description</label>
+        <input
+          [(ngModel)]="couponForm.description"
+          placeholder="Describe this offer">
+      </div>
+
+      <div class="form-group">
+        <label>Offer Type</label>
+        <select [(ngModel)]="couponForm.offerType">
+          <option>Full Order</option>
+          <option>Specific Category</option>
+          <option>Specific Item</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Applicable Target</label>
+        <select [(ngModel)]="couponForm.target">
+          <option>All Orders</option>
+          <option>Dine-in</option>
+          <option>Takeaway</option>
+          <option>Online Orders</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Minimum Order Value (₹)</label>
+        <input type="number" min="0"
+               [(ngModel)]="couponForm.minimumOrder">
+      </div>
+
+      <div class="form-group">
+        <label>Total Usage Limit</label>
+        <input type="number" min="1"
+               [(ngModel)]="couponForm.usageLimit">
+      </div>
+
+      <div class="form-group">
+        <label>Start Date</label>
+        <input type="date" [(ngModel)]="couponForm.startDate">
+      </div>
+
+      <div class="form-group">
+        <label>End Date</label>
+        <input type="date" [(ngModel)]="couponForm.endDate">
+      </div>
+
+      <div class="form-group full">
+        <label>Coupon Status</label>
+        <select [(ngModel)]="couponForm.status">
+          <option>Active</option>
+          <option>Inactive</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="modal-actions">
+      <button class="secondary-btn" (click)="showCouponModal = false">
+        Cancel
+      </button>
+
+      <button class="primary-btn" (click)="saveCoupon()">
+        Create Coupon
+      </button>
+    </div>
+
+  </div>
+</div>
+}
+
+<!-- SELECT ITEMS MODAL -->
+
+@if (showItemModal) {
+<div class="modal-overlay" (click)="showItemModal = false">
+  <div class="modal-box item-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">DISCOUNT APPLICABILITY</span>
+        <h2>Select Food Items</h2>
+        <p>Choose the menu items covered by this discount.</p>
+      </div>
+
+      <button class="close-btn" (click)="showItemModal = false">×</button>
+    </div>
+
+    <div class="item-search">
+      <input
+        [(ngModel)]="searchText"
+        placeholder="Search food items...">
+
+      <span>{{ selectedItems.length }} selected</span>
+    </div>
+
+    <div class="item-selection-list">
+
+      @for (item of filteredItems; track item.id) {
+      <label class="select-item">
+
+        <input type="checkbox" [(ngModel)]="item.selected">
+
+        <img [src]="item.image" [alt]="item.name">
+
+        <div class="select-item-info">
+          <strong>{{ item.name }}</strong>
+          <small>{{ item.category }}</small>
+        </div>
+
+        <span class="item-price">₹{{ item.price }}</span>
+
+      </label>
+      }
+
+    </div>
+
+    <div class="modal-actions">
+      <button class="secondary-btn" (click)="showItemModal = false">
+        Cancel
+      </button>
+
+      <button class="primary-btn" (click)="saveDiscountItems()">
+        Save Selected Items
+      </button>
+    </div>
+
+  </div>
+</div>
+}

@@ -1,0 +1,189 @@
+
+<div class="tables-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">RESTAURANT MANAGEMENT</span>
+      <h1>Table Management</h1>
+      <p>Manage seating, table availability and customer QR ordering.</p>
+    </div>
+
+    <button class="primary-btn" (click)="openAddModal()">
+      + Add New Table
+    </button>
+  </header>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <span>All Tables</span>
+      <h2>{{ tables.length }}</h2>
+      <small>Total restaurant seating</small>
+    </div>
+
+    <div class="stat-card available">
+      <span>Available</span>
+      <h2>{{ availableCount }}</h2>
+      <small>Ready for customers</small>
+    </div>
+
+    <div class="stat-card occupied">
+      <span>Occupied</span>
+      <h2>{{ occupiedCount }}</h2>
+      <small>Currently in use</small>
+    </div>
+
+    <div class="stat-card inactive">
+      <span>Inactive</span>
+      <h2>{{ inactiveCount }}</h2>
+      <small>Not available for booking</small>
+    </div>
+  </section>
+
+  <section class="table-toolbar">
+    <input
+      type="text"
+      placeholder="Search table number or name..."
+      [(ngModel)]="searchText"
+    />
+
+    <div class="filter-buttons">
+      @for (filter of ['All', 'Available', 'Occupied', 'Inactive']; track filter) {
+      <button
+        [class.active]="activeFilter === filter"
+        (click)="activeFilter = filter">
+        {{ filter }}
+      </button>
+      }
+    </div>
+  </section>
+
+  <section class="table-grid">
+
+    @for (table of filteredTables; track table.id) {
+    <article class="table-card">
+
+      <div class="table-card-header">
+        <div class="table-icon">▦</div>
+        <span class="status-badge" [class]="table.status.toLowerCase()">
+            {{ table.status }}
+          </span>
+      </div>
+
+      <h3>{{ table.name }}</h3>
+      <p class="capacity">♙ {{ table.capacity }} Seats</p>
+
+      @if (table.status === 'Occupied') {
+      <div class="occupied-info">
+        <span>Occupied Since</span>
+        <strong>{{ table.occupiedSince }}</strong>
+      </div>
+      } @else if (table.status === 'Available') {
+      <div class="occupied-info">
+        <span>Current Status</span>
+        <strong>Ready for seating</strong>
+      </div>
+      } @else {
+      <div class="occupied-info">
+        <span>Current Status</span>
+        <strong>Unavailable</strong>
+      </div>
+      }
+
+      <div class="table-actions">
+        <button class="secondary-btn" (click)="openQr(table)">
+          View QR
+        </button>
+
+        @if (table.status === 'Occupied') {
+        <button class="success-btn" (click)="markAvailable(table)">
+          Mark Available
+        </button>
+        } @else {
+        <button class="secondary-btn" (click)="toggleStatus(table)">
+          {{ table.status === 'Inactive' ? 'Activate' : 'Deactivate' }}
+        </button>
+        }
+      </div>
+
+    </article>
+    }
+
+    @if (filteredTables.length === 0) {
+    <div class="empty-state">
+      <h3>No tables found</h3>
+      <p>Try changing the search or status filter.</p>
+    </div>
+    }
+
+  </section>
+
+  @if (showAddModal) {
+  <div class="modal-overlay">
+    <div class="modal">
+
+      <button class="modal-close" (click)="showAddModal = false">×</button>
+
+      <span class="eyebrow">TABLE CONFIGURATION</span>
+      <h2>Add New Table</h2>
+      <p>Create a new seating table for your restaurant.</p>
+
+      <label>Table Name / Number</label>
+      <input
+        type="text"
+        placeholder="e.g. Table 09"
+        [(ngModel)]="tableName"
+      />
+
+      <label>Seating Capacity</label>
+      <input
+        type="number"
+        min="1"
+        [(ngModel)]="tableCapacity"
+      />
+
+      <div class="modal-actions">
+        <button class="secondary-btn" (click)="showAddModal = false">
+          Cancel
+        </button>
+
+        <button class="primary-btn" (click)="addTable()">
+          Create Table
+        </button>
+      </div>
+
+    </div>
+  </div>
+  }
+
+  @if (showQrModal && selectedTable) {
+  <div class="modal-overlay">
+    <div class="modal qr-modal">
+
+      <button class="modal-close" (click)="closeQr()">×</button>
+
+      <span class="eyebrow">CUSTOMER ORDERING</span>
+      <h2>{{ selectedTable.name }} QR Code</h2>
+      <p>Scan to open the restaurant menu and place an order.</p>
+
+      <div class="qr-placeholder">
+        <div class="qr-pattern">▦</div>
+        <strong>{{ selectedTable.qrCode }}</strong>
+        <small>QR generation will be connected to the customer ordering URL.</small>
+      </div>
+
+      <div class="qr-warning">
+        <strong>Table Status: {{ selectedTable.status }}</strong>
+        <p>
+          QR ordering will only be allowed when the table is active and available.
+        </p>
+      </div>
+
+      <button class="primary-btn full-btn" (click)="closeQr()">
+        Close
+      </button>
+
+    </div>
+  </div>
+  }
+
+</div>

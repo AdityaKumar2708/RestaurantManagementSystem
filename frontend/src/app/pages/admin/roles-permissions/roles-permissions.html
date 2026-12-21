@@ -1,0 +1,303 @@
+
+<div class="permissions-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Roles & Permissions</h1>
+      <p>Manage employee access and control what each employee can do.</p>
+    </div>
+
+    @if (selectedEmployee) {
+    <button class="back-btn" (click)="backToEmployees()">
+      ← Employee List
+    </button>
+    }
+  </header>
+
+  <!-- Overview Stats -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon orange">♙</div>
+      <div>
+        <span>Total Employees</span>
+        <h2>{{ employees.length }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <div>
+        <span>Active Employees</span>
+        <h2>{{ activeCount }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon gray">◷</div>
+      <div>
+        <span>Inactive Employees</span>
+        <h2>{{ inactiveCount }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple">♜</div>
+      <div>
+        <span>System Modules</span>
+        <h2>{{ modules.length }}</h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- Employee List -->
+  @if (!selectedEmployee) {
+
+  <section class="employee-panel">
+
+    <div class="panel-header">
+      <div>
+        <h2>Select Employee</h2>
+        <p>Select an employee to configure individual module permissions.</p>
+      </div>
+
+      <span class="employee-count">
+          {{ filteredEmployees.length }} Employees
+        </span>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          placeholder="Search employee name, ID or email..."
+        />
+      </div>
+
+      <select [(ngModel)]="selectedRole">
+        <option value="All">All Roles</option>
+        @for (role of roles; track role) {
+        <option [value]="role">{{ role }}</option>
+        }
+      </select>
+
+      <select [(ngModel)]="selectedStatus">
+        <option value="All">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+
+    <div class="employee-list">
+
+      @for (employee of filteredEmployees; track employee.id) {
+
+      <button class="employee-card" (click)="selectEmployee(employee)">
+
+        <div class="employee-avatar">
+          {{ employee.initials }}
+        </div>
+
+        <div class="employee-details">
+          <strong>{{ employee.name }}</strong>
+          <span>{{ employee.email }}</span>
+
+          <div class="employee-meta">
+            <span class="employee-id">{{ employee.id }}</span>
+            <span class="role-badge">{{ employee.position }}</span>
+          </div>
+        </div>
+
+        <div class="employee-access">
+              <span class="permission-count">
+                {{ getEmployeePermissionCount(employee) }} / {{ modules.length }}
+              </span>
+          <small>Modules Assigned</small>
+
+          <span class="status-badge" [ngClass]="employee.status.toLowerCase()">
+                {{ employee.status }}
+              </span>
+        </div>
+
+        <span class="card-arrow">→</span>
+
+      </button>
+
+      } @empty {
+      <div class="empty-state">
+        <span>⌕</span>
+        <strong>No employees found</strong>
+        <p>Try changing your search or filters.</p>
+      </div>
+      }
+
+    </div>
+
+  </section>
+
+  }
+
+  <!-- Employee Permission Details -->
+  @if (selectedEmployee) {
+
+  <section class="permission-details">
+
+    <div class="selected-employee-card">
+
+      <div class="employee-avatar large">
+        {{ selectedEmployee.initials }}
+      </div>
+
+      <div class="selected-employee-info">
+        <span class="eyebrow">EMPLOYEE ACCESS CONTROL</span>
+        <h2>{{ selectedEmployee.name }}</h2>
+        <p>{{ selectedEmployee.email }}</p>
+
+        <div class="employee-meta">
+          <span class="employee-id">{{ selectedEmployee.id }}</span>
+          <span class="role-badge">{{ selectedEmployee.position }}</span>
+          <span class="status-badge" [ngClass]="selectedEmployee.status.toLowerCase()">
+              {{ selectedEmployee.status }}
+            </span>
+        </div>
+      </div>
+
+      <div class="selected-access-summary">
+        <strong>{{ totalPermissions }}</strong>
+        <span>Modules Assigned</span>
+        <small>Out of {{ modules.length }} modules</small>
+      </div>
+
+    </div>
+
+    <div class="permission-panel">
+
+      <div class="panel-header">
+        <div>
+          <h2>Module Permissions</h2>
+          <p>Set View, Add, Edit and Delete access individually.</p>
+        </div>
+      </div>
+
+      <div class="permission-toolbar">
+        <div class="permission-info">
+          <span class="permission-info-icon">ⓘ</span>
+          <p>Any Add, Edit or Delete permission automatically includes View access.</p>
+        </div>
+
+        <div class="toolbar-actions">
+          <button class="select-all-btn" (click)="selectAllPermissions()">
+            Select All
+          </button>
+
+          <button class="clear-btn" (click)="clearAllPermissions()">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <div class="permission-table-wrapper">
+
+        <table class="permission-table">
+
+          <thead>
+          <tr>
+            <th>MODULE</th>
+            <th>VIEW</th>
+            <th>ADD</th>
+            <th>EDIT</th>
+            <th>DELETE</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          @for (permission of selectedEmployee.permissions; track permission.name) {
+
+          <tr>
+
+            <td>
+              <div class="module-info">
+                <strong>{{ permission.name }}</strong>
+                <small>{{ permission.description }}</small>
+              </div>
+            </td>
+
+            <td>
+              <label class="permission-checkbox">
+                <input
+                  type="checkbox"
+                  [ngModel]="permission.view"
+                  (ngModelChange)="togglePermission(permission, 'view', $event)"
+                />
+                <span></span>
+              </label>
+            </td>
+
+            <td>
+              <label class="permission-checkbox">
+                <input
+                  type="checkbox"
+                  [ngModel]="permission.add"
+                  (ngModelChange)="togglePermission(permission, 'add', $event)"
+                />
+                <span></span>
+              </label>
+            </td>
+
+            <td>
+              <label class="permission-checkbox">
+                <input
+                  type="checkbox"
+                  [ngModel]="permission.edit"
+                  (ngModelChange)="togglePermission(permission, 'edit', $event)"
+                />
+                <span></span>
+              </label>
+            </td>
+
+            <td>
+              <label class="permission-checkbox">
+                <input
+                  type="checkbox"
+                  [ngModel]="permission.delete"
+                  (ngModelChange)="togglePermission(permission, 'delete', $event)"
+                />
+                <span></span>
+              </label>
+            </td>
+
+          </tr>
+
+          }
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="permission-footer">
+        <div>
+          <strong>{{ totalPermissions }} Modules Configured</strong>
+          <small>Permissions for {{ selectedEmployee.name }}</small>
+        </div>
+
+        <div class="footer-actions">
+          <button class="reset-btn" (click)="resetPermissions()">
+            Reset
+          </button>
+
+          <button class="save-btn" (click)="savePermissions()">
+            Save Permissions
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  }
+
+</div>

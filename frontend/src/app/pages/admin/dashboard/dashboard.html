@@ -1,0 +1,356 @@
+
+<div class="admin-dashboard">
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Dashboard</h1>
+      <p>Manage your restaurant business from one place.</p>
+    </div>
+
+    <div class="header-right">
+      <div class="date-box">
+        <span class="date-icon">▦</span>
+        <div>
+          <strong>Monday, 21 December 2026</strong>
+          <small>Today's Overview</small>
+        </div>
+      </div>
+
+      <button class="export-btn" (click)="exportReport()">
+        <span>↓</span> Export Report
+      </button>
+    </div>
+  </header>
+
+  <!-- Welcome -->
+  <section class="welcome-card">
+    <div class="welcome-content">
+      <span class="welcome-label">RESTAURANT OVERVIEW</span>
+      <h2>Welcome back, {{ adminName }}!</h2>
+      <p>Here's what's happening across your restaurant today.</p>
+      <div class="welcome-footer">
+        <span class="status-dot"></span>
+        Restaurant operations dashboard
+      </div>
+    </div>
+
+    <div class="welcome-art">
+      <div class="art-circle circle-one"></div>
+      <div class="art-circle circle-two"></div>
+      <div class="art-card">
+        <span class="art-icon">♨</span>
+        <strong>Restaurant</strong>
+        <small>Management Center</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Statistics -->
+  <section class="stats-grid">
+    @for (stat of stats; track stat.title) {
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-title">{{ stat.title }}</span>
+        <div class="stat-icon" [ngClass]="stat.color">
+          {{ stat.icon }}
+        </div>
+      </div>
+
+      <h2>{{ stat.value }}</h2>
+
+      <div class="stat-bottom">
+          <span class="stat-change" [ngClass]="stat.color">
+            {{ stat.change }}
+          </span>
+        <span class="stat-description">{{ stat.description }}</span>
+      </div>
+    </div>
+    }
+  </section>
+
+  <!-- Revenue + Department -->
+  <section class="main-grid">
+
+    <div class="panel revenue-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Revenue Overview</h3>
+          <p>Restaurant revenue performance</p>
+        </div>
+
+        <span class="period-badge">This Week</span>
+      </div>
+
+      <div class="revenue-summary">
+        <div>
+          <span class="summary-label">Total Revenue</span>
+          <h2>₹1,24,800</h2>
+        </div>
+
+        <span class="growth-badge">↑ 8.6%</span>
+      </div>
+
+      <div class="chart">
+        <div class="chart-grid">
+          <div class="grid-line"><span>₹20k</span></div>
+          <div class="grid-line"><span>₹15k</span></div>
+          <div class="grid-line"><span>₹10k</span></div>
+          <div class="grid-line"><span>₹5k</span></div>
+          <div class="grid-line"><span>₹0</span></div>
+        </div>
+
+        <div class="chart-bars">
+          @for (item of revenueData; track item.day) {
+          <div class="chart-column">
+            <div
+              class="bar"
+              [style.height.%]="item.value"
+              [title]="item.day + ' revenue'">
+            </div>
+            <span>{{ item.day }}</span>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="panel department-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Departments</h3>
+          <p>Employee distribution</p>
+        </div>
+        <span class="total-badge">48 Staff</span>
+      </div>
+
+      <div class="department-list">
+        @for (department of departments; track department.name) {
+        <div class="department-item">
+          <div class="department-info">
+            <span>{{ department.name }}</span>
+            <strong>{{ department.employees }} employees</strong>
+          </div>
+
+          <div class="department-progress">
+            <div
+              class="progress-fill"
+              [style.width.%]="department.percentage"
+              [style.background]="department.color">
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+
+      <div class="department-footer">
+        <span>Active Departments</span>
+        <strong>04</strong>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Attendance + Leave Requests -->
+  <section class="main-grid lower-grid">
+
+    <div class="panel attendance-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Today's Attendance</h3>
+          <p>Employee attendance overview</p>
+        </div>
+
+        <span class="live-badge">
+          <span class="status-dot"></span>
+          Today
+        </span>
+      </div>
+
+      <div class="attendance-summary">
+        <div class="attendance-circle">
+          <div class="circle-inner">
+            <strong>87.5%</strong>
+            <small>Attendance</small>
+          </div>
+        </div>
+
+        <div class="attendance-legend">
+          <div><span class="legend-dot present"></span> Present <strong>42</strong></div>
+          <div><span class="legend-dot absent"></span> Absent <strong>04</strong></div>
+          <div><span class="legend-dot leave"></span> On Leave <strong>02</strong></div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Check In</th>
+            <th>Status</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          @for (employee of attendance; track employee.name) {
+          <tr>
+            <td>
+              <div class="employee-cell">
+                <div class="avatar">{{ employee.initials }}</div>
+                <div>
+                  <strong>{{ employee.name }}</strong>
+                  <small>{{ employee.role }}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>{{ employee.time }}</td>
+
+            <td>
+                  <span class="status-pill" [ngClass]="employee.status.toLowerCase()">
+                    {{ employee.status }}
+                  </span>
+            </td>
+          </tr>
+          }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel leave-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Leave Requests</h3>
+          <p>Review pending employee leaves</p>
+        </div>
+
+        <span class="pending-badge">{{ leaveRequests.length }} Pending</span>
+      </div>
+
+      <div class="leave-list">
+        @for (leave of leaveRequests; track leave.name; let i = $index) {
+        <div class="leave-item">
+          <div class="leave-person">
+            <div class="avatar">{{ leave.initials }}</div>
+            <div>
+              <strong>{{ leave.name }}</strong>
+              <small>{{ leave.role }}</small>
+            </div>
+          </div>
+
+          <div class="leave-details">
+            <span>{{ leave.type }}</span>
+            <small>{{ leave.date }} · {{ leave.days }} day(s)</small>
+          </div>
+
+          <div class="leave-actions">
+            <button class="approve-btn" (click)="approveLeave(i)">Approve</button>
+            <button class="reject-btn" (click)="rejectLeave(i)">Reject</button>
+          </div>
+        </div>
+        } @empty {
+        <div class="empty-state">
+          <span>✓</span>
+          <strong>All caught up!</strong>
+          <p>No pending leave requests.</p>
+        </div>
+        }
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Activity -->
+  <section class="panel activity-panel">
+    <div class="panel-header">
+      <div>
+        <h3>Recent System Activity</h3>
+        <p>Latest administrative activities</p>
+      </div>
+      <span class="activity-label">Activity Log</span>
+    </div>
+
+    <div class="activity-list">
+      @for (activity of activities; track activity.title) {
+      <div class="activity-item">
+        <div class="activity-icon">{{ activity.icon }}</div>
+
+        <div class="activity-content">
+          <strong>{{ activity.title }}</strong>
+          <p>{{ activity.description }}</p>
+        </div>
+
+        <span class="activity-time">{{ activity.time }}</span>
+      </div>
+      }
+    </div>
+  </section>
+
+  <!-- Admin Shortcuts -->
+  <section class="quick-actions">
+    <div class="quick-actions-heading">
+      <h3>Administration</h3>
+      <p>Quick access to admin modules</p>
+    </div>
+
+    <div class="quick-action-grid">
+      <a routerLink="/admin/employees" class="quick-action">
+        <span class="quick-icon orange">♙</span>
+        <div>
+          <strong>Employee Management</strong>
+          <small>Manage staff records and profiles</small>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a routerLink="/admin/attendance" class="quick-action">
+        <span class="quick-icon green">✓</span>
+        <div>
+          <strong>Attendance Management</strong>
+          <small>Monitor attendance and punctuality</small>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a routerLink="/admin/reports" class="quick-action">
+        <span class="quick-icon blue">▤</span>
+        <div>
+          <strong>Reports & Analytics</strong>
+          <small>Review business and staff reports</small>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a routerLink="/admin/roles-permissions" class="quick-action">
+        <span class="quick-icon purple">♜</span>
+        <div>
+          <strong>Roles & Permissions</strong>
+          <small>Control employee access rights</small>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a routerLink="/admin/hr" class="quick-action">
+        <span class="quick-icon pink">♧</span>
+        <div>
+          <strong>HR Management</strong>
+          <small>Manage leaves, holidays and staff HR</small>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <a routerLink="/admin/settings" class="quick-action">
+        <span class="quick-icon gray">⚙</span>
+        <div>
+          <strong>System Settings</strong>
+          <small>Configure restaurant administration</small>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+</div>

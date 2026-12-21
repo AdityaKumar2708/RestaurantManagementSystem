@@ -1,0 +1,329 @@
+
+<div class="settings-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Settings</h1>
+      <p>Manage restaurant configuration and system preferences.</p>
+    </div>
+
+    <button class="save-btn" (click)="saveSettings()">
+      Save Changes
+    </button>
+  </header>
+
+  <div class="settings-layout">
+
+    <!-- Sidebar -->
+    <aside class="settings-sidebar">
+      <div class="sidebar-title">CONFIGURATION</div>
+
+      @for (tab of tabs; track tab) {
+      <button
+        class="settings-nav"
+        [class.active]="activeTab === tab"
+        (click)="setTab(tab)">
+
+          <span class="nav-icon">
+            @switch (tab) {
+              @case ('General') { ⚙ }
+              @case ('Restaurant Profile') { ▣ }
+              @case ('Business Hours') { ◷ }
+              @case ('Notifications') { ♧ }
+              @case ('Security') { ♙ }
+              @case ('System Preferences') { ▦ }
+            }
+          </span>
+
+        <span>{{ tab }}</span>
+
+        @if (activeTab === tab) {
+        <span class="active-arrow">›</span>
+        }
+      </button>
+      }
+
+      <div class="sidebar-footer">
+        <div class="status-dot"></div>
+        <span>System Operational</span>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <main class="settings-content">
+
+      @if (activeTab === 'General') {
+      <section class="settings-card">
+        <div class="card-heading">
+          <div>
+            <h2>General Settings</h2>
+            <p>Configure your restaurant's basic system information.</p>
+          </div>
+          <span class="heading-icon">⚙</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Restaurant Name</label>
+            <input [(ngModel)]="restaurant.name" placeholder="Restaurant name">
+          </div>
+
+          <div class="form-group">
+            <label>Admin Email</label>
+            <input type="email" [(ngModel)]="restaurant.email" placeholder="admin@example.com">
+          </div>
+
+          <div class="form-group">
+            <label>Currency</label>
+            <select [(ngModel)]="restaurant.currency">
+              <option value="INR">INR - Indian Rupee (₹)</option>
+              <option value="USD">USD - US Dollar ($)</option>
+              <option value="EUR">EUR - Euro (€)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Timezone</label>
+            <select [(ngModel)]="restaurant.timezone">
+              <option value="Asia/Kolkata">India Standard Time</option>
+              <option value="UTC">UTC</option>
+              <option value="Asia/Dubai">Dubai Standard Time</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      }
+
+      @if (activeTab === 'Restaurant Profile') {
+      <section class="settings-card">
+        <div class="card-heading">
+          <div>
+            <h2>Restaurant Profile</h2>
+            <p>Manage your restaurant's public and business details.</p>
+          </div>
+          <span class="heading-icon">▣</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Restaurant Name</label>
+            <input [(ngModel)]="restaurant.name">
+          </div>
+
+          <div class="form-group">
+            <label>Contact Email</label>
+            <input type="email" [(ngModel)]="restaurant.email">
+          </div>
+
+          <div class="form-group">
+            <label>Contact Phone</label>
+            <input [(ngModel)]="restaurant.phone" placeholder="+91 00000 00000">
+          </div>
+
+          <div class="form-group full-width">
+            <label>Restaurant Address</label>
+            <textarea [(ngModel)]="restaurant.address" rows="3" placeholder="Enter complete restaurant address"></textarea>
+          </div>
+        </div>
+      </section>
+      }
+
+      @if (activeTab === 'Business Hours') {
+      <section class="settings-card">
+        <div class="card-heading">
+          <div>
+            <h2>Business Hours</h2>
+            <p>Configure restaurant opening and closing times.</p>
+          </div>
+          <span class="heading-icon">◷</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Opening Time</label>
+            <input type="time" [(ngModel)]="businessHours.openingTime">
+          </div>
+
+          <div class="form-group">
+            <label>Closing Time</label>
+            <input type="time" [(ngModel)]="businessHours.closingTime">
+          </div>
+        </div>
+
+        <div class="sub-heading">
+          <h3>Working Days</h3>
+          <p>Select the days your restaurant operates.</p>
+        </div>
+
+        <div class="days-grid">
+          @for (day of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']; track day) {
+          <label class="day-option">
+            <input
+              type="checkbox"
+              [checked]="businessHours.workingDays.includes(day)"
+              (change)="businessHours.workingDays.includes(day)
+                    ? businessHours.workingDays.splice(businessHours.workingDays.indexOf(day),1)
+                    : businessHours.workingDays.push(day)">
+            <span>{{ day }}</span>
+          </label>
+          }
+        </div>
+      </section>
+      }
+
+      @if (activeTab === 'Notifications') {
+      <section class="settings-card">
+        <div class="card-heading">
+          <div>
+            <h2>Notifications</h2>
+            <p>Choose which system events require notifications.</p>
+          </div>
+          <span class="heading-icon">♧</span>
+        </div>
+
+        <div class="toggle-list">
+          <div class="toggle-row">
+            <div>
+              <h3>New Orders</h3>
+              <p>Notify administrators when a new order is placed.</p>
+            </div>
+            <input type="checkbox" [(ngModel)]="notifications.newOrder">
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <h3>Low Stock Alerts</h3>
+              <p>Receive alerts when inventory reaches a low level.</p>
+            </div>
+            <input type="checkbox" [(ngModel)]="notifications.lowStock">
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <h3>New Employee</h3>
+              <p>Notify when a new employee is added to the system.</p>
+            </div>
+            <input type="checkbox" [(ngModel)]="notifications.newEmployee">
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <h3>Leave Requests</h3>
+              <p>Receive notifications for employee leave applications.</p>
+            </div>
+            <input type="checkbox" [(ngModel)]="notifications.leaveRequest">
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <h3>Payment Alerts</h3>
+              <p>Notify when payments are received or fail.</p>
+            </div>
+            <input type="checkbox" [(ngModel)]="notifications.paymentAlert">
+          </div>
+        </div>
+      </section>
+      }
+
+      @if (activeTab === 'Security') {
+      <section class="settings-card">
+        <div class="card-heading">
+          <div>
+            <h2>Security Settings</h2>
+            <p>Configure access and session security.</p>
+          </div>
+          <span class="heading-icon">♙</span>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <h3>Two-Factor Authentication</h3>
+            <p>Add an extra layer of security for administrator accounts.</p>
+          </div>
+          <input type="checkbox" [(ngModel)]="security.twoFactorAuth">
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Session Timeout (Minutes)</label>
+            <input type="number" min="1" [(ngModel)]="security.sessionTimeout">
+          </div>
+
+          <div class="form-group">
+            <label>Password Expiry (Days)</label>
+            <input type="number" min="1" [(ngModel)]="security.passwordExpiry">
+          </div>
+        </div>
+      </section>
+      }
+
+      @if (activeTab === 'System Preferences') {
+      <section class="settings-card">
+        <div class="card-heading">
+          <div>
+            <h2>System Preferences</h2>
+            <p>Customize how information is displayed across the system.</p>
+          </div>
+          <span class="heading-icon">▦</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date Format</label>
+            <select [(ngModel)]="systemPreferences.dateFormat">
+              <option>DD-MM-YYYY</option>
+              <option>MM-DD-YYYY</option>
+              <option>YYYY-MM-DD</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Time Format</label>
+            <select [(ngModel)]="systemPreferences.timeFormat">
+              <option>12 Hour</option>
+              <option>24 Hour</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Language</label>
+            <select [(ngModel)]="systemPreferences.language">
+              <option>English</option>
+              <option>Hindi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <h3>Compact View</h3>
+            <p>Use a more compact layout for system tables and lists.</p>
+          </div>
+          <input type="checkbox" [(ngModel)]="systemPreferences.compactView">
+        </div>
+      </section>
+      }
+
+      <section class="settings-card danger-card">
+        <div class="card-heading">
+          <div>
+            <h2>Reset Configuration</h2>
+            <p>Restore the settings page to its default state.</p>
+          </div>
+          <span class="heading-icon danger-icon">!</span>
+        </div>
+
+        <button class="reset-btn" (click)="resetSettings()">
+          Reset Settings
+        </button>
+      </section>
+
+      <div class="bottom-actions">
+        <span>Changes are currently stored in frontend memory only.</span>
+        <button class="save-btn" (click)="saveSettings()">Save Changes</button>
+      </div>
+
+    </main>
+  </div>
+</div>

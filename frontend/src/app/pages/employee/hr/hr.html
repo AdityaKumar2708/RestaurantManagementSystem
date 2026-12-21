@@ -1,0 +1,416 @@
+
+<div class="hr-page">
+
+  <!-- Header -->
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">HUMAN RESOURCES</span>
+      <h1>HR Management</h1>
+      <p>Manage employees, attendance, leaves and holidays from one place.</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="export-btn" (click)="exportReport()">
+        ↓ Export Report
+      </button>
+    </div>
+  </header>
+
+  <!-- Overview Stats -->
+  <section class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon employees-icon">♙</div>
+        <span class="stat-label">Total Employees</span>
+      </div>
+      <h2>{{ employees.length }}</h2>
+      <p>Registered employees</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon present-icon">✓</div>
+        <span class="stat-label">Present Today</span>
+      </div>
+      <h2>{{ employees.filter(e => e.status === 'Present').length }}</h2>
+      <p>Currently on duty</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon absent-icon">◷</div>
+        <span class="stat-label">Absent / On Leave</span>
+      </div>
+      <h2>{{ employees.filter(e => e.status !== 'Present').length }}</h2>
+      <p>Not present today</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon leave-icon">▤</div>
+        <span class="stat-label">Pending Leaves</span>
+      </div>
+      <h2>{{ leaves.filter(l => l.status === 'Pending').length }}</h2>
+      <p>Waiting for approval</p>
+    </div>
+
+  </section>
+
+  <!-- Navigation Tabs -->
+  <section class="hr-tabs">
+    @for (tab of tabs; track tab) {
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === tab"
+      (click)="setTab(tab)">
+      {{ tab }}
+    </button>
+    }
+  </section>
+
+  <!-- Overview -->
+  @if (activeTab === 'Overview') {
+
+  <section class="content-grid">
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Today's Attendance</h2>
+          <p>Employee attendance overview</p>
+        </div>
+        <button class="text-btn" (click)="setTab('Attendance')">
+          View All →
+        </button>
+      </div>
+
+      <div class="attendance-summary">
+        <div class="attendance-circle">
+          <strong>
+            {{ employees.length ?
+            (employees.filter(e => e.status === 'Present').length / employees.length * 100).toFixed(0) : 0 }}%
+          </strong>
+          <span>Present</span>
+        </div>
+
+        <div class="attendance-legend">
+          <div>
+            <span class="legend-dot green"></span>
+            Present
+            <strong>{{ employees.filter(e => e.status === 'Present').length }}</strong>
+          </div>
+
+          <div>
+            <span class="legend-dot red"></span>
+            Absent
+            <strong>{{ employees.filter(e => e.status === 'Absent').length }}</strong>
+          </div>
+
+          <div>
+            <span class="legend-dot orange"></span>
+            On Leave
+            <strong>{{ employees.filter(e => e.status === 'On Leave').length }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Leave Requests</h2>
+          <p>Recent employee applications</p>
+        </div>
+        <button class="text-btn" (click)="setTab('Leave Management')">
+          View All →
+        </button>
+      </div>
+
+      @for (leave of leaves; track leave.name) {
+      <div class="leave-preview">
+        <div class="employee-avatar">
+          {{ leave.name.charAt(0) }}
+        </div>
+
+        <div class="leave-info">
+          <h4>{{ leave.name }}</h4>
+          <p>{{ leave.type }} · {{ leave.days }} day(s)</p>
+        </div>
+
+        <span class="status-badge"
+              [class.pending]="leave.status === 'Pending'"
+              [class.approved]="leave.status === 'Approved'"
+              [class.rejected]="leave.status === 'Rejected'">
+              {{ leave.status }}
+            </span>
+      </div>
+      }
+    </div>
+
+  </section>
+
+  <section class="panel employee-panel">
+    <div class="panel-header">
+      <div>
+        <h2>Employee Overview</h2>
+        <p>Current workforce details</p>
+      </div>
+      <button class="text-btn" (click)="setTab('Employees')">
+        View Employees →
+      </button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Attendance</th>
+          <th>Leaves Taken</th>
+          <th>Status</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (employee of employees; track employee.id) {
+        <tr>
+          <td>
+            <div class="employee-cell">
+              <div class="employee-avatar">{{ employee.name.charAt(0) }}</div>
+              <div>
+                <strong>{{ employee.name }}</strong>
+                <small>{{ employee.id }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ employee.department }}</td>
+          <td><strong>{{ employee.attendance }}</strong></td>
+          <td>{{ employee.leave }} days</td>
+          <td>
+                  <span class="status-badge"
+                        [class.present]="employee.status === 'Present'"
+                        [class.absent]="employee.status === 'Absent'"
+                        [class.pending]="employee.status === 'On Leave'">
+                    {{ employee.status }}
+                  </span>
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  }
+
+  <!-- Employees -->
+  @if (activeTab === 'Employees') {
+  <section class="panel">
+
+    <div class="panel-header">
+      <div>
+        <h2>Employee Directory</h2>
+        <p>View employee profiles and employment details.</p>
+      </div>
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input [(ngModel)]="searchText" placeholder="Search employee..." />
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Role</th>
+          <th>Department</th>
+          <th>Attendance</th>
+          <th>Leave Taken</th>
+          <th>Status</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (employee of filteredEmployees; track employee.id) {
+        <tr>
+          <td>
+            <div class="employee-cell">
+              <div class="employee-avatar">{{ employee.name.charAt(0) }}</div>
+              <div>
+                <strong>{{ employee.name }}</strong>
+                <small>{{ employee.id }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ employee.role }}</td>
+          <td>{{ employee.department }}</td>
+          <td>{{ employee.attendance }}</td>
+          <td>{{ employee.leave }} days</td>
+          <td>
+                  <span class="status-badge"
+                        [class.present]="employee.status === 'Present'"
+                        [class.absent]="employee.status === 'Absent'"
+                        [class.pending]="employee.status === 'On Leave'">
+                    {{ employee.status }}
+                  </span>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="6" class="empty-state">No employees found.</td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+  }
+
+  <!-- Attendance -->
+  @if (activeTab === 'Attendance') {
+  <section class="panel">
+
+    <div class="panel-header">
+      <div>
+        <h2>Attendance Records</h2>
+        <p>Daily employee attendance and presence status.</p>
+      </div>
+      <span class="date-label">Today · 21 Dec 2026</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Attendance %</th>
+          <th>Today's Status</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (employee of employees; track employee.id) {
+        <tr>
+          <td>
+            <div class="employee-cell">
+              <div class="employee-avatar">{{ employee.name.charAt(0) }}</div>
+              <div>
+                <strong>{{ employee.name }}</strong>
+                <small>{{ employee.id }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ employee.department }}</td>
+          <td>{{ employee.attendance }}</td>
+          <td>
+                  <span class="status-badge"
+                        [class.present]="employee.status === 'Present'"
+                        [class.absent]="employee.status === 'Absent'"
+                        [class.pending]="employee.status === 'On Leave'">
+                    {{ employee.status }}
+                  </span>
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+  }
+
+  <!-- Leave Management -->
+  @if (activeTab === 'Leave Management') {
+  <section class="panel">
+
+    <div class="panel-header">
+      <div>
+        <h2>Leave Management</h2>
+        <p>Review and manage employee leave requests.</p>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Leave Type</th>
+          <th>Start Date</th>
+          <th>Duration</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (leave of leaves; track leave.name; let i = $index) {
+        <tr>
+          <td><strong>{{ leave.name }}</strong></td>
+          <td>{{ leave.type }}</td>
+          <td>{{ leave.date }}</td>
+          <td>{{ leave.days }} day(s)</td>
+          <td>
+                  <span class="status-badge"
+                        [class.pending]="leave.status === 'Pending'"
+                        [class.approved]="leave.status === 'Approved'"
+                        [class.rejected]="leave.status === 'Rejected'">
+                    {{ leave.status }}
+                  </span>
+          </td>
+          <td>
+            @if (leave.status === 'Pending') {
+            <div class="action-buttons">
+              <button class="approve-btn" (click)="approveLeave(i)">Approve</button>
+              <button class="reject-btn" (click)="rejectLeave(i)">Reject</button>
+            </div>
+            } @else {
+            <span class="muted-text">Reviewed</span>
+            }
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="6" class="empty-state">No leave requests.</td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+  }
+
+  <!-- Holidays -->
+  @if (activeTab === 'Holidays') {
+  <section class="panel">
+
+    <div class="panel-header">
+      <div>
+        <h2>Holiday Calendar</h2>
+        <p>Upcoming restaurant holidays and scheduled closures.</p>
+      </div>
+    </div>
+
+    <div class="holiday-grid">
+      @for (holiday of holidays; track holiday.name) {
+      <div class="holiday-card">
+        <div class="holiday-icon">▦</div>
+        <div>
+          <h3>{{ holiday.name }}</h3>
+          <p>{{ holiday.date }}</p>
+          <span>{{ holiday.type }}</span>
+        </div>
+      </div>
+      }
+    </div>
+
+  </section>
+  }
+
+</div>

@@ -1,0 +1,476 @@
+
+<div class="employees-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Employee Management</h1>
+      <p>Manage your restaurant staff, employee credentials and access permissions.</p>
+    </div>
+
+    <button class="add-btn" (click)="openAddModal()">
+      <span>＋</span> Add Employee
+    </button>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon orange">♙</div>
+      <div>
+        <span>Total Employees</span>
+        <h2>{{ totalEmployees }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <div>
+        <span>Active Employees</span>
+        <h2>{{ activeEmployees }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon gray">◷</div>
+      <div>
+        <span>Inactive Employees</span>
+        <h2>{{ inactiveEmployees }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple">♜</div>
+      <div>
+        <span>Managers / Admins</span>
+        <h2>{{ managerCount }}</h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- Employee List -->
+  <section class="employee-panel">
+
+    <div class="panel-header">
+      <div>
+        <h2>Employee Directory</h2>
+        <p>View and manage all registered employees.</p>
+      </div>
+
+      <span class="employee-count">
+        {{ filteredEmployees.length }} Employees
+      </span>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          placeholder="Search name, ID, email or phone..."
+        />
+      </div>
+
+      <select [(ngModel)]="selectedRole">
+        <option value="All">All Positions</option>
+        @for (role of roles; track role) {
+        <option [value]="role">{{ role }}</option>
+        }
+      </select>
+
+      <select [(ngModel)]="selectedStatus">
+        <option value="All">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+
+      <button class="reset-btn" (click)="resetFilters()">Reset</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>EMPLOYEE</th>
+          <th>EMPLOYEE ID</th>
+          <th>CONTACT DETAILS</th>
+          <th>POSITION</th>
+          <th>STATUS</th>
+          <th>ACCESS</th>
+          <th>ACTION</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (employee of filteredEmployees; track employee.id) {
+        <tr>
+          <td>
+            <div class="employee-info">
+              <div class="avatar">
+                {{ employee.firstName.charAt(0) }}{{ employee.lastName.charAt(0) }}
+              </div>
+
+              <div>
+                <strong>{{ employee.firstName }} {{ employee.lastName }}</strong>
+                <small>{{ employee.idType }} Verified ID</small>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            <span class="employee-id">{{ employee.id }}</span>
+          </td>
+
+          <td>
+            <div class="contact-info">
+              <span>{{ employee.email }}</span>
+              <small>{{ employee.phone }}</small>
+            </div>
+          </td>
+
+          <td>
+            <span class="role-badge">{{ employee.position }}</span>
+          </td>
+
+          <td>
+                <span class="status-badge" [ngClass]="employee.status.toLowerCase()">
+                  <span class="status-dot"></span>
+                  {{ employee.status }}
+                </span>
+          </td>
+
+          <td>
+                <span class="access-badge">
+                  {{
+                    employee.permissions.ordersManage ||
+                    employee.permissions.productsManage ||
+                    employee.permissions.customersManage
+                    ? 'Manage Access'
+                    : employee.permissions.ordersView ||
+                      employee.permissions.productsView ||
+                      employee.permissions.customersView
+                      ? 'View Access'
+                      : 'No Access'
+                  }}
+                </span>
+          </td>
+
+          <td>
+            <button
+              class="status-action"
+              [ngClass]="employee.status.toLowerCase()"
+              (click)="toggleStatus(employee)">
+              {{ employee.status === 'Active' ? 'Deactivate' : 'Activate' }}
+            </button>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <span>⌕</span>
+              <strong>No employees found</strong>
+              <p>Try changing your search or filters.</p>
+              <button (click)="resetFilters()">Reset Filters</button>
+            </div>
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <!-- Add Employee Modal -->
+  @if (showAddModal) {
+  <div class="modal-overlay" (click)="closeAddModal()">
+
+    <div class="employee-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">STAFF MANAGEMENT</span>
+          <h2>Add New Employee</h2>
+          <p>Create an employee profile and configure login access.</p>
+        </div>
+
+        <button class="close-btn" (click)="closeAddModal()">×</button>
+      </div>
+
+      <form #employeeForm="ngForm" (ngSubmit)="addEmployee()">
+
+        <!-- Personal Information -->
+        <div class="form-section">
+          <h3>Personal Information</h3>
+          <p>Basic employee identity and contact details.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>First Name *</label>
+              <input
+                type="text"
+                name="firstName"
+                [(ngModel)]="newEmployee.firstName"
+                required
+                placeholder="Enter first name"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Last Name *</label>
+              <input
+                type="text"
+                name="lastName"
+                [(ngModel)]="newEmployee.lastName"
+                required
+                placeholder="Enter last name"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Employee ID *</label>
+              <input
+                type="text"
+                name="employeeId"
+                [(ngModel)]="newEmployee.id"
+                readonly
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Date of Birth *</label>
+              <input
+                type="date"
+                name="dob"
+                [(ngModel)]="newEmployee.dob"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Email Address *</label>
+              <input
+                type="email"
+                name="email"
+                [(ngModel)]="newEmployee.email"
+                required
+                placeholder="employee@example.com"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input
+                type="tel"
+                name="phone"
+                [(ngModel)]="newEmployee.phone"
+                required
+                maxlength="10"
+                placeholder="10 digit mobile number"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Identity Verification -->
+        <div class="form-section">
+          <h3>Identity Verification</h3>
+          <p>Select one government ID proof and enter its number.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>ID Proof Type *</label>
+              <select
+                name="idType"
+                [(ngModel)]="newEmployee.idType"
+                required>
+                <option value="Aadhaar">Aadhaar Card</option>
+                <option value="PAN">PAN Card</option>
+                <option value="Driving Licence">Driving Licence</option>
+                <option value="Voter ID">Voter ID</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>ID Proof Number *</label>
+              <input
+                type="text"
+                name="idNumber"
+                [(ngModel)]="newEmployee.idNumber"
+                required
+                placeholder="Enter ID proof number"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Job Information -->
+        <div class="form-section">
+          <h3>Job & Account Information</h3>
+          <p>Assign employee position and login credentials.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Position / Role *</label>
+              <select
+                name="position"
+                [(ngModel)]="newEmployee.position"
+                required>
+                @for (role of roles; track role) {
+                <option [value]="role">{{ role }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Login Email *</label>
+              <input
+                type="email"
+                [value]="newEmployee.email"
+                readonly
+              />
+              <small>Employee will use this email to log in.</small>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Login Password *</label>
+              <input
+                type="password"
+                name="password"
+                [(ngModel)]="newEmployee.password"
+                required
+                minlength="8"
+                placeholder="Create initial password (minimum 8 characters)"
+              />
+              <small>Demo only: password is not securely stored yet.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Permissions -->
+        <div class="form-section">
+          <h3>Role Permissions</h3>
+          <p>Configure which modules this employee can access.</p>
+
+          <div class="permission-table">
+            <div class="permission-row permission-head">
+              <span>MODULE</span>
+              <span>VIEW</span>
+              <span>MANAGE</span>
+            </div>
+
+            <div class="permission-row">
+              <strong>Orders</strong>
+              <label>
+                <input
+                  type="checkbox"
+                  [ngModel]="newEmployee.permissions.ordersView"
+                  [ngModelOptions]="{standalone: true}"
+                  (ngModelChange)="updatePermission('orders', 'view', $event)"
+                />
+                View
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  [ngModel]="newEmployee.permissions.ordersManage"
+                  [ngModelOptions]="{standalone: true}"
+                  (ngModelChange)="updatePermission('orders', 'manage', $event)"
+                />
+                Manage
+              </label>
+            </div>
+
+            <div class="permission-row">
+              <strong>Products</strong>
+              <label>
+                <input
+                  type="checkbox"
+                  [ngModel]="newEmployee.permissions.productsView"
+                  [ngModelOptions]="{standalone: true}"
+                  (ngModelChange)="updatePermission('products', 'view', $event)"
+                />
+                View
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  [ngModel]="newEmployee.permissions.productsManage"
+                  [ngModelOptions]="{standalone: true}"
+                  (ngModelChange)="updatePermission('products', 'manage', $event)"
+                />
+                Manage
+              </label>
+            </div>
+
+            <div class="permission-row">
+              <strong>Customers</strong>
+              <label>
+                <input
+                  type="checkbox"
+                  [ngModel]="newEmployee.permissions.customersView"
+                  [ngModelOptions]="{standalone: true}"
+                  (ngModelChange)="updatePermission('customers', 'view', $event)"
+                />
+                View
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  [ngModel]="newEmployee.permissions.customersManage"
+                  [ngModelOptions]="{standalone: true}"
+                  (ngModelChange)="updatePermission('customers', 'manage', $event)"
+                />
+                Manage
+              </label>
+            </div>
+          </div>
+
+          <div class="permission-note">
+            <span>ⓘ</span>
+            Manage permission automatically includes View access.
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div class="form-section">
+          <h3>Account Status</h3>
+
+          <label class="active-toggle">
+            <input
+              type="checkbox"
+              name="activeStatus"
+              [checked]="newEmployee.status === 'Active'"
+              (change)="newEmployee.status = $any($event.target).checked ? 'Active' : 'Inactive'"
+            />
+            <div>
+              <strong>Active Employee</strong>
+              <small>Allow employee account to be active.</small>
+            </div>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="cancel-btn" (click)="closeAddModal()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="submit-btn"
+            [disabled]="employeeForm.invalid">
+            Create Employee
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+  }
+
+</div>

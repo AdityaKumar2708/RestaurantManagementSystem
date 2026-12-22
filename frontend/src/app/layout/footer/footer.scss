@@ -30,11 +30,11 @@
 
 /* Brand */
 .footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex: 1 1 280px;
+  width: 100%;
   min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+  gap: 12px;
 }
 
 .brand-icon {
@@ -46,13 +46,17 @@
   background: #e76f51;
   color: white;
   border-radius: 14px;
+  overflow: hidden;
 }
 
 .brand-icon .material-symbols-outlined {
   font-size: 28px;
+  white-space: nowrap;
+  word-break: normal;
 }
 
 .brand-info {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -61,7 +65,8 @@
   font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .brand-info p {

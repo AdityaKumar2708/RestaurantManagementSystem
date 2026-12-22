@@ -1,28 +1,31 @@
-
 :host {
   display: block;
-  width: 260px;
-  height: 100vh;
-  flex-shrink: 0;
+  width: 0;
+  height: 0;
+  flex: 0 0 0;
+  min-width: 0;
 }
 
 .sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
   width: 260px;
   height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   box-sizing: border-box;
-  background: #FFF8EE;
-  border-right: 1px solid #EDE2D3;
+  z-index: 999;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff8ee;
+  border-right: 1px solid #ede2d3;
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
-  position: fixed;
-  top: 0;
-  left: 0;
-  overflow-y: auto;
-  z-index: 100;
-  color: #3D3229;
+  color: #3d3229;
+  transition: transform 0.3s ease;
 }
-
 /* BRAND */
 
 .brand {
@@ -305,7 +308,7 @@
     flex: 0 0 0;
   }
 
-  .sidebar {
+.sidebar {
     width: min(280px, 85vw);
     height: 100dvh;
     max-height: 100dvh;
